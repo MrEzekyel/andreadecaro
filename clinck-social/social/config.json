@@ -1,5 +1,5 @@
 {
-  "_nota": "Configurazione unica di Clinck Social. Niente segreti qui: token e chiavi solo in social/.env. I prezzi stanno in pricing: la landing è statica e li riporta a mano, se cambiano vanno cambiati in tutti e due.",
+  "_nota": "Configurazione di Clinck Social (repository PUBBLICO). Id di gruppo, topic, utenti e account Composio vanno in config.local.json (ignorato da git), che sovrascrive questi valori. Niente segreti qui: token e chiavi solo in social/.env. I prezzi stanno in pricing: la landing è statica e li riporta a mano, se cambiano vanno cambiati in tutti e due.",
   "dry_run": true,
   "platforms": ["instagram", "tiktok"],
   "live_platforms": ["instagram", "tiktok"],
@@ -9,7 +9,7 @@
   },
   "telegram": {
     "enabled": false,
-    "bot_username": "DA_CONFIGURARE",
+    "bot_username": "ClinckMarketingBot",
     "group_chat_id": "DA_CONFIGURARE",
     "authorized_user_ids": [],
     "_nota": "Gruppo Clinck con topic, come Five Stack. enabled=true per collegare il bot anche in dry_run (la pubblicazione resta simulata). group_chat_id e gli id dei topic: scrivi /id in ogni topic. authorized_user_ids vuoto = può approvare chiunque sia nel gruppo."

@@ -34,8 +34,20 @@ def now() -> datetime:
     return datetime.now(TZ)
 
 
+def _merge(base: dict, over: dict) -> dict:
+    for k, v in over.items():
+        base[k] = _merge(base[k], v) if isinstance(v, dict) and isinstance(base.get(k), dict) else v
+    return base
+
+
 def cfg() -> dict:
-    return json.loads((SOCIAL / "config.json").read_text(encoding="utf-8"))
+    """config.json (nel repository, pubblico) + config.local.json (solo su questo PC, ignorato da git) sopra.
+    Gli id di gruppo, topic, utenti e account vanno nel file locale."""
+    c = json.loads((SOCIAL / "config.json").read_text(encoding="utf-8"))
+    local = SOCIAL / "config.local.json"
+    if local.exists():
+        _merge(c, json.loads(local.read_text(encoding="utf-8")))
+    return c
 
 
 def offline() -> bool:

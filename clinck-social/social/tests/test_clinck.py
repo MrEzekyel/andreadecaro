@@ -78,7 +78,7 @@ EPISODE = {
 
 def write_config(social: Path, **over) -> None:
     c = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
-    c["telegram"].update(group_chat_id=GROUP, authorized_user_ids=[ANDREA])
+    c["telegram"].update(enabled=False, group_chat_id=GROUP, authorized_user_ids=[ANDREA])  # i test non si collegano mai
     c["tg_topics"] = {"social": SOCIAL_TOPIC, "system": SYSTEM_TOPIC}
     c.update(over)
     (social / "config.json").write_text(json.dumps(c), encoding="utf-8")
