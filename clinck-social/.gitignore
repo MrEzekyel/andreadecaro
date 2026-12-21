@@ -1,0 +1,5 @@
+video/node_modules/
+video/build/
+video/out/
+__pycache__/
+.env

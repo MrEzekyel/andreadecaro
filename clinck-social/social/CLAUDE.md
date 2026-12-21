@@ -1,0 +1,30 @@
+# Clinck Social: contesto per Claude
+
+Sistema che prepara, fa approvare e pubblica i contenuti social di **Clinck** (app iOS per tracciare le spese personali, non ancora pubblica)
+su **Instagram** (Reel e storie) e **TikTok** (bozza nell'app). Obiettivo: raccogliere iscritti alla waiting list su `clinck.it`.
+
+È una **copia separata** del sistema di Five Stack (`..\..\FivestackVideos\social`), che non va mai toccato: altro bot Telegram,
+altro `state.db`, altra attività pianificata (`ClinckDaemon`), altra porta di lucchetto (48791), altre connessioni Composio.
+
+## Stato
+- **Fase 1 fatta**: copia separata, configurazione unica, chat privata, dry run senza rete.
+- **Fase 2**: temi del funnel in bozza (`../docs/FUNNEL_TEMI_BOZZA.md`), **in attesa di approvazione di Andrea**.
+- **Fase 3 non iniziata**: niente episodi, storie, script o identità visiva finché Andrea non approva i temi.
+- `dry_run: true` in `config.json`: nessuna chiamata a Telegram, Composio, Instagram, TikTok. Non metterlo a `false` senza Andrea.
+
+## Pezzi
+- `config.json`: configurazione unica (piattaforme, flag, chat autorizzate, account, orari). I prezzi stanno in `../landing/offerta.json`.
+- `REGOLE_CONTENUTO.md`: regole vincolanti per ogni contenuto (dati demo, niente banche, niente consigli finanziari, prezzi veri).
+- `clinck/` (Python, da `social/` con `python -X utf8 -m clinck …`): `status`, `due`, `stories-due`, `render <id>`, `prezzi`.
+  - `daemon.py`: bot in chat privata + coda. Con `dry_run` gira con un finto Telegram (`console_api.py`) e scrive in `data/dryrun_outbox.jsonl`.
+  - `bot.py`: schede Approva / Scarta / Modifica / Elementi / Testi. Approvano solo le chat in `telegram.authorized_chat_ids`.
+  - `jobs.py`: modifiche chieste in chat applicate con `claude -p`.
+  - YouTube, Reddit e 16:9 sono **disattivati da configurazione**; il codice resta.
+- `episodes/`, `stories/`: vuote fino alla Fase 3. Stesso formato di Five Stack (vedi `clinck/episodes.py`).
+- `../video/`: progetto Remotion copiato da Five Stack come base tecnica; l'identità è ancora quella di R6 e va rifatta in Fase 3.
+- `tests/test_clinck.py`: 10 test, nessuna rete. `tests/legacy_fivestack/` sono i test di Five Stack, esclusi.
+
+## Regole di lavoro
+- Non pubblicare, non avviare il demone reale, non creare attività pianificate.
+- Non toccare `.env`, non stampare chiavi o token, non chiederli in chat.
+- Non cancellare codice: si disattiva con un flag.
