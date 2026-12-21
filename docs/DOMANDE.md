@@ -20,9 +20,9 @@ Per ognuna: la domanda, l'ipotesi con cui sono andato avanti (la più prudente) 
    *Ipotesi*: ovunque solo «tracciamento automatico delle spese». Non cito né Apple Pay né le banche, né in positivo né in negativo.
    *Da chiarire*: si può dire «solo iPhone»? Oggi la landing chiede «usi iPhone?» e la FAQ dice che al lancio l'app è per iPhone.
 
-5. **Campo «banca principale» nel form**: serve per capire quali banche collegare in futuro?
-   *Ipotesi*: sì, ma il testo del campo non lo promette. Etichetta: «Qual è la tua banca principale?», facoltativo nel testo dell'informativa
-   ma obbligatorio nel form? Il prompt lo elenca senza dire se è obbligatorio. *Ipotesi*: facoltativo (meno attrito, meno dati).
+5. **Campo «banca principale» nel form**: serve per capire quali banche collegare in futuro? È obbligatorio?
+   *Ipotesi*: facoltativo (meno attrito, meno dati) e l'etichetta non promette nulla: «Qual è la tua banca principale?».
+   «Usi un iPhone?» invece è obbligatorio, perché decide se la persona potrà usare l'app al lancio.
 
 6. **Prezzi in un file unico**: la Fase 1 chiede un'unica configurazione con anche i prezzi, la Fase 4 chiede che la pagina li legga
    da un file. La pagina sarà pubblica, la configurazione social contiene gli ID degli account Composio.
