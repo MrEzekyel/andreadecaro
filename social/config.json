@@ -1,0 +1,51 @@
+{
+  "_nota": "Configurazione unica di Clinck Social. Niente segreti qui: token e chiavi solo in social/.env. I prezzi stanno in pricing_file (lo legge anche la landing).",
+  "dry_run": true,
+  "platforms": ["instagram", "tiktok"],
+  "live_platforms": ["instagram", "tiktok"],
+  "features": {
+    "reddit_daily_posts": false,
+    "landscape": false
+  },
+  "telegram": {
+    "bot_username": "DA_CONFIGURARE",
+    "authorized_chat_ids": []
+  },
+  "tg_topics": {},
+  "instagram_account": "DA_CONFIGURARE",
+  "instagram_account_id": "DA_CONFIGURARE",
+  "tiktok_account": "DA_CONFIGURARE",
+  "tiktok_account_id": "DA_CONFIGURARE",
+  "default_time": "18:00",
+  "story_times": {
+    "A": "13:00",
+    "B": "19:00"
+  },
+  "story_rotation": ["problema", "demo", "waitlist"],
+  "stories_autopublish": false,
+  "cover_ms": 1500,
+  "hashtags": [],
+  "music_credits": {},
+  "pricing_file": "landing/offerta.json",
+  "waitlist_url": "https://clinck.it",
+  "max_attempts": 3,
+  "retry_min": 3,
+  "grace_min": 120,
+  "send_settle_s": 180,
+  "system_keep_days": 7,
+  "claude_cmd": [
+    "claude",
+    "-p",
+    "--model",
+    "claude-opus-5-5",
+    "--permission-mode",
+    "acceptEdits",
+    "--allowedTools",
+    "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Bash(python -X utf8 -m clinck:*),Bash(npx remotion:*),Bash(ffprobe:*),Bash(ffmpeg:*)"
+  ],
+  "claude_timeout_min": 25,
+  "youtube_privacy": "private",
+  "youtube_category": "22",
+  "reddit_subreddit": "",
+  "reddit_post_time": "12:30"
+}

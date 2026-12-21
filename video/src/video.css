@@ -1,0 +1,68 @@
+/* Componenti del video. Regole copiate dal CSS di fivestack.eu (dimensioni desktop del sito)
+   e adattate dove serve; i componenti vengono poi scalati con <Scaled>. */
+@import "./tokens.css";
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-bottom); color: var(--fg); font-family: var(--ui); font-weight: 600; }
+
+/* --- Sfondo (.facility-bg) --- */
+.fs-bg { position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in oklch, var(--bg-top) 55%, transparent),
+      color-mix(in oklch, var(--bg-mid) 75%, transparent) 60%,
+      color-mix(in oklch, var(--bg-bottom) 92%, transparent)),
+    url(./assets/bg-facility.webp) center/cover no-repeat; }
+.fs-intro-bg { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 45% at 50% 55%, var(--intro-glow), transparent 70%),
+    linear-gradient(180deg, var(--intro-top), var(--intro-bottom)); }
+
+/* --- Tipografia --- */
+.fs-head { font: 700 64px/0.95 var(--cond); text-transform: uppercase; margin: 0; letter-spacing: 0; }
+.fs-over { font: 700 18px/1 var(--cond); text-transform: uppercase; color: var(--fg); }
+.fs-text { font: 600 17px/1.45 var(--ui); color: var(--text-soft); }
+.fs-red { color: var(--red-hi); }
+
+/* --- Pannello lobby (.squad-panel) --- */
+.squad-panel { background: color-mix(in oklch, var(--squad) 85%, transparent); padding: 20px 18px; width: 420px; }
+.squad-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.squad-title h2 { font: 700 25px/1 var(--cond); text-transform: uppercase; margin: 0; }
+.group-count { font: 700 26px/1 var(--cond); display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.group-count svg { width: 30px; height: 20px; }
+.squad-row { background: var(--row-2); border: 1px solid var(--line-2); display: flex; align-items: center;
+  gap: 12px; height: 58px; margin-bottom: 6px; padding: 0 10px; position: relative; overflow: hidden; }
+.squad-row.sel { background: var(--grain), var(--sel-grad); border-color: var(--red-hi); border-bottom: 4px solid var(--red-hi); }
+.squad-row .row-name { font: 700 22px/1 var(--cond); text-transform: none; white-space: nowrap; }
+.squad-row.empty .row-name { color: var(--empty-text); font-weight: 600; }
+.avatar { background: var(--slot); flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; color: var(--fg); }
+.squad-row.empty .avatar { background: var(--slot-empty); }
+.avatar.question { background: var(--avatar); border: 2px solid var(--fg); font: 700 26px var(--cond); }
+
+/* --- Notice --- */
+.notice { background: var(--warn); color: var(--notice-fg); display: flex; align-items: center; gap: 12px;
+  margin-top: 10px; padding: 9px 16px; font: 700 16px/1.35 var(--ui); }
+.notice.info { background: var(--info); }
+.notice.error { background: var(--grain), var(--sel-grad); border: 1px solid var(--red-hi); border-bottom: 4px solid var(--red-hi); color: var(--fg); }
+
+/* --- Pulsanti --- */
+.btn { display: inline-flex; align-items: center; gap: 10px; text-transform: uppercase; border-radius: 0;
+  min-height: 48px; font: 700 24px/1.1 var(--cond); padding: 10px 16px; border: 1px solid var(--line); border-bottom: 4px solid #0000; }
+.btn-main { background: var(--grain), var(--sel-grad); border: 1px solid var(--red-hi); border-bottom: 4px solid var(--red-hi); color: var(--fg); }
+.btn-secondary { background: var(--row-2); color: var(--fg); }
+.btn-off { opacity: .45; }
+
+/* --- Barra di ricerca (.search-slots) --- */
+.search-slots { gap: 6px; width: max-content; display: flex; position: relative; overflow: hidden; }
+.search-slots > span { background: #242a39; border: 1px dashed #6e7586; flex: none; width: 54px; height: 72px; }
+.search-slots > span.on { background: var(--slot); border: 1px solid var(--line); }
+.search-slots > span.red { background: var(--grain), var(--sel-grad); border: 1px solid var(--red-hi); border-bottom: 4px solid var(--red-hi); }
+.search-scan { pointer-events: none; background: linear-gradient(90deg, #0000, #ff44322e); width: 70px; position: absolute; top: 0; bottom: 0; left: 0; }
+.search-scan::after { content: ""; background: #ff4432; width: 3px; position: absolute; top: 0; bottom: 0; right: 0; }
+.search-status { display: flex; align-items: baseline; gap: 12px; }
+.search-status span { font: 700 14px/1 var(--ui); text-transform: uppercase; color: var(--muted); }
+.search-status strong { font: 700 22px/1 var(--cond); color: var(--fg); }
+
+/* --- Barra di navigazione (header) --- */
+.fs-nav { position: relative; z-index: 1; background: var(--bar); height: 56px; display: flex; align-items: center; gap: 36px; padding: 0 22px; }
+.fs-nav .brand { display: flex; align-items: center; gap: 10px; font: 700 22px/1 var(--cond); text-transform: uppercase; }
+.fs-nav .tab { font: 700 22px/56px var(--cond); text-transform: uppercase; position: relative; }
+.fs-nav .tab.on::after { content: ""; position: absolute; left: -14px; right: -14px; bottom: 0; height: 4px; background: var(--red-hi); }
