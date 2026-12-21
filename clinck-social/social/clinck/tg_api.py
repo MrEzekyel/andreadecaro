@@ -1,9 +1,9 @@
 """Telegram via Pyrogram (MTProto) con una facciata SINCRONA per la logica del bot (come AutoClipper).
 
 La logica (`Bot`) gira in thread di lavoro e chiama questi metodi bloccanti, che inoltrano le coroutine al loop del client.
-Clinck: bot NUOVO (non quello di Five Stack) usato in CHAT PRIVATA. Risponde solo alle chat in
-config.json → telegram.authorized_chat_ids; gruppi e canali sono ignorati. Un bot non può scrivere per primo:
-la chat va aperta una volta dal telefono con «Avvia».
+Clinck: bot NUOVO (non quello di Five Stack) nel GRUPPO Clinck con topic (come Five Stack). In @BotFather la privacy
+va disattivata (/setprivacy → Disable), altrimenti nel gruppo vede solo comandi e risposte ai suoi messaggi; nel gruppo
+il bot va reso admin con «Elimina messaggi». Si collega solo con telegram.enabled = true in config.json.
 Credenziali in social/.env: TELEGRAM_API_ID, TELEGRAM_API_HASH, TELEGRAM_BOT_TOKEN. Sessione in social/data/tg/.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pyrogram.types import ForceReply, InlineKeyboardButton, InlineKeyboardMarku
 
 from pyrogram import utils as _pyro_utils
 
-from clinck.common import DATA, env, log, require_network
+from clinck.common import DATA, env, log, require_telegram
 
 # Pyrogram 2.0.106 rifiuta gli id dei gruppi nuovi (oltre 2^31): "Peer id invalid". Limiti aggiornati di Telegram.
 _pyro_utils.MIN_CHAT_ID = -999999999999
@@ -188,7 +188,7 @@ class PyrogramAPI:
 
 def make_client() -> Client:
     """Va creato DENTRO il loop asyncio in esecuzione."""
-    require_network("Telegram")
+    require_telegram("Telegram")
     api_id, api_hash, token = credentials()
     workdir = DATA / "tg"
     workdir.mkdir(parents=True, exist_ok=True)
@@ -206,6 +206,6 @@ def register_handlers(app: Client, on_update) -> None:
         log.info("bottone premuto: %s", q.data)
         await asyncio.to_thread(on_update, {"callback_query": callback_to_dict(q)})
 
-    app.add_handler(MessageHandler(on_message, filters.private & (filters.text | filters.photo | filters.document
+    app.add_handler(MessageHandler(on_message, (filters.private | filters.group) & (filters.text | filters.photo | filters.document
                                                                                       | filters.video)))
     app.add_handler(CallbackQueryHandler(on_callback))

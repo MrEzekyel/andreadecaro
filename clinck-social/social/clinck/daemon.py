@@ -1,11 +1,12 @@
-"""Demone locale Clinck (ClinckDaemon): ascolta la chat privata col bot, manda i contenuti da approvare e pubblica
+"""Demone locale Clinck (ClinckDaemon): ascolta il gruppo Clinck (topic Contenuti e Sistema), manda i contenuti da approvare e pubblica
 agli orari del piano. Separato da Five Stack: altra porta di lucchetto, altro bot, altro state.db.
 
 Nessuna chiamata a Claude qui (le modifiche libere passano a clinck.jobs → `claude -p`). Avvio dalla cartella social/:
   python -X utf8 -m clinck.daemon                   (resta acceso)
   python -X utf8 -m clinck.daemon --once            (un giro: invii + pubblicazioni in scadenza, poi esce)
   python -X utf8 -m clinck.daemon --dry-run --once  (prova a secco: nessuna connessione, i messaggi vanno nel log)
-Con `dry_run: true` in config.json la prova a secco è automatica: niente Telegram, niente Composio.
+Con `telegram.enabled: false` il bot è finto (nessuna connessione). Con `telegram.enabled: true` e `dry_run: true` il bot
+lavora davvero nel gruppo ma le pubblicazioni sono simulate e Composio resta bloccato.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from pathlib import Path
 
 from clinck import daylog, episodes, queue, redditposts
 from clinck.bot import Bot
-from clinck.common import DATA, LOCK_PORT, authorized_chats, cfg, feature, kv_get, kv_set, log, offline
+from clinck.common import DATA, LOCK_PORT, cfg, feature, group_chat_id, kv_get, kv_set, log, telegram_live
 
 PERIOD = 30
 
@@ -132,11 +133,12 @@ def dry_main(once: bool) -> int:
 
     bot = Bot(ConsoleAPI())
     c = cfg()
-    log.info("Clinck in prova a secco (dry_run=%s): nessuna connessione a Telegram, Composio, Instagram o TikTok", c.get("dry_run"))
-    log.info("piattaforme attive: %s · chat autorizzate: %d · reddit: %s · 16:9: %s", c.get("platforms"), len(authorized_chats()),
-             feature("reddit_daily_posts"), feature("landscape"))
+    log.info("Clinck in prova a secco (dry_run=%s, telegram.enabled=%s): Telegram finto, nessuna connessione",
+             c.get("dry_run"), (c.get("telegram") or {}).get("enabled"))
+    log.info("piattaforme attive: %s · gruppo: %s · topic: %s · reddit: %s · 16:9: %s", c.get("platforms"), group_chat_id(),
+             c.get("tg_topics"), feature("reddit_daily_posts"), feature("landscape"))
     if not bot.chat_id:
-        log.warning("Nessuna chat autorizzata in config.json → telegram.authorized_chat_ids: niente schede finché non la aggiungi")
+        log.warning("Gruppo non configurato (config.json → telegram.group_chat_id): niente schede finché non lo aggiungi")
     while True:
         work(bot)
         if once:
@@ -165,7 +167,7 @@ async def amain(once: bool) -> int:
         me = await app.get_me()
         log.info("Bot @%s avviato (dry_run=%s)", me.username, cfg()["dry_run"])
         if not bot.chat_id:
-            log.warning("Nessuna chat autorizzata: scrivi /start al bot, copia il chat ID in config.json → telegram.authorized_chat_ids")
+            log.warning("Gruppo non configurato: scrivi /id in ogni topic del gruppo Clinck e copia gli id in config.json (telegram.group_chat_id, tg_topics)")
         if once:
             await asyncio.to_thread(work, bot)
             await asyncio.sleep(3)
@@ -196,7 +198,7 @@ def main() -> int:
     except OSError:
         log.error("Il demone Clinck è già in esecuzione.")
         return 1
-    if args.dry_run or offline():
+    if args.dry_run or not telegram_live():  # Telegram spento: bot finto. La pubblicazione segue dry_run a parte.
         return dry_main(args.once)
     from clinck import tg_api as tgapi
 

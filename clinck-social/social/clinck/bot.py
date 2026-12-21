@@ -1,16 +1,23 @@
-"""Logica del bot di Clinck in CHAT PRIVATA (bot nuovo, separato da quello di Five Stack). Nessuna chiamata a Claude qui:
-le modifiche libere e gli elementi caricati passano a `jobs` (Claude Code in locale), il resto è codice.
+"""Logica del bot di Clinck nel GRUPPO Clinck con topic, come Five Stack (bot nuovo, gruppo e state.db separati).
+Nessuna chiamata a Claude qui: le modifiche libere e gli elementi caricati passano a `jobs` (Claude Code in locale).
+
+Il gruppo è diviso in topic (id in config.json → tg_topics):
+- **Contenuti** (`social`): una scheda per contenuto da approvare, con stato e bottoni; qui arrivano anche i pacchetti
+  TikTok a mano (video + caption), che spariscono quando si preme «Pubblicato».
+- **Sistema** (`system`): un messaggio per giorno con tutte le notifiche (vedi `daylog`); si cancella dopo 7 giorni.
+Altri topic e General: ignorati.
 
 Differenze da Five Stack:
-- niente gruppo e niente topic: schede, conferme temporanee e messaggio del giorno arrivano nella stessa chat privata;
-- niente abbinamento con codice: possono approvare solo le chat in config.json → telegram.authorized_chat_ids
-  (oggi solo Andrea). Schede e notifiche vanno alla prima della lista. Finché la lista è vuota, `/start` risponde
-  con il chat ID di chi scrive, così lo si può copiare in configurazione;
+- niente abbinamento con codice: il gruppo è quello in config.json → telegram.group_chat_id. Da altre chat il bot tace;
+- `telegram.authorized_user_ids` (facoltativo) limita chi può premere i bottoni; vuoto = tutti i membri del gruppo;
+- `/id` (o `/start`) scritto in un topic risponde con l'id del gruppo e del topic, da copiare in configurazione.
+  Finché il gruppo non è configurato risponde in qualsiasi gruppo; dopo, solo nel gruppo Clinck;
 - solo le piattaforme attive (config.json → platforms) compaiono nelle schede; il bottone 16:9 dipende da
   features.landscape (spento).
+Per cancellare i messaggi delle persone (modifiche scritte, immagini mandate) il bot deve essere admin con «Elimina messaggi».
 
 Bottoni della scheda: ✅ Approva · 🗑 Scarta · ✏️ Modifica · 📎 Elementi · 📝 Testi (storie: i primi tre).
-Comandi: /stato, /prossime, /pausa, /riprendi, /help, /start.
+Comandi: /stato, /prossime, /pausa, /riprendi, /help, /id (o /start).
 Le storie NON escono da sole se nessuno decide (stories_autopublish = false).
 """
 from __future__ import annotations
@@ -22,7 +29,7 @@ import threading
 from pathlib import Path
 
 from clinck import daylog, episodes, jobs, queue
-from clinck.common import VIDEO, authorized_chats, cfg, db, feature, kv_get, kv_set, log, now, platforms
+from clinck.common import VIDEO, authorized_users, cfg, db, feature, group_chat_id, kv_get, kv_set, log, now, platforms
 
 DAYS = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"]
 FUNNEL = {"tofu": "TOFU · Attirare", "mofu": "MOFU · Dimostrare", "bofu": "BOFU · Convertire"}
@@ -36,7 +43,7 @@ HELP = ("<b>Come funziona</b>\n"
         "TikTok: all'orario ti arrivano il video da salvare e la caption da copiare; lo pubblichi tu, "
         "premi «Pubblicato» e il messaggio sparisce.\n\n"
         "⚙️ Un messaggio al giorno con report e notifiche, cancellato dopo 7 giorni.\n\n"
-        "<b>Comandi</b>: /stato · /prossime · /pausa · /riprendi")
+        "<b>Comandi</b>: /stato · /prossime · /pausa · /riprendi · /id")
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".heic"}
 STATE = {"planned": "⏳ In preparazione", "rendered": "🟡 In attesa di revisione", "pending": "🟡 In attesa di revisione",
          "editing": "✏️ In modifica", "approved": "✅ Approvato", "discarded": "🗑 Scartato", "published": "📤 Pubblicato"}
@@ -68,9 +75,8 @@ class Bot:
     # ------------------------------------------------------------------ gruppo e topic
     @property
     def chat_id(self) -> str | None:
-        """Chat privata che riceve schede e notifiche: la prima autorizzata in config.json."""
-        chats = authorized_chats()
-        return chats[0] if chats else None
+        """Gruppo Clinck (config.json → telegram.group_chat_id)."""
+        return group_chat_id()
 
     @property
     def social(self) -> int | None:
@@ -87,8 +93,12 @@ class Bot:
             kv_set("pair_code", code)
         return code
 
-    def _authorized(self, chat_id) -> bool:
-        return str(chat_id) in authorized_chats()
+    def _authorized(self, chat_id, user_id=None) -> bool:
+        """Solo il gruppo Clinck; se authorized_user_ids è compilato, solo quegli utenti."""
+        if self.chat_id is None or str(chat_id) != self.chat_id:
+            return False
+        users = authorized_users()
+        return not users or (user_id is not None and str(user_id) in users)
 
     def notify(self, text, section: str = "sistema") -> None:
         """Notifica nel messaggio del giorno (topic System). `text` può essere una lista di (sezione, testo)."""
@@ -332,7 +342,7 @@ class Bot:
 
     def _callback(self, cb: dict) -> None:
         chat = cb["message"]["chat"]["id"]
-        if not self._authorized(chat):
+        if not self._authorized(chat, cb.get("from", {}).get("id")):
             return self.api.answer_callback(cb["id"], "Non autorizzato")
         code, _, ep_id = cb["data"].partition(":")
         who = cb.get("from", {}).get("name") or "?"
@@ -474,22 +484,23 @@ class Bot:
         text = (m.get("text") or "").strip().replace("／", "/")
         who = m.get("from", {}).get("name") or "?"
         thread = m.get("thread")
+        user = m.get("from", {}).get("id")
         if text.startswith("/"):
             cmd, _, arg = text[1:].partition(" ")
             cmd = cmd.split("@")[0].lower()
-            if cmd == "start":
-                return self._pair(chat, arg.strip())
-            if not self._authorized(chat):
+            if cmd in ("start", "id"):
+                return self._pair(chat, thread, user, m.get("chat", {}).get("type"))
+            if not self._authorized(chat, user):
                 return
             return self._command(cmd, who, m.get("message_id"), thread)
-        if not self._authorized(chat):
+        if not self._authorized(chat, user):
             return
         if self.system and thread == self.system:  # le persone che scrivono in System: cancellate con il resto dopo 7 giorni
             return daylog.track(m.get("message_id"))
         reply = m.get("reply_to_message", {}).get("message_id")
         hit = self._lookup(reply) if reply else None
         if self.social and thread != self.social and not hit:
-            return  # chat privata: niente topic, questo ramo resta per compatibilità
+            return  # General e altri topic: non sono per noi
         # elementi in arrivo
         awaiting = kv_get("awaiting_assets")
         if m.get("media") and awaiting:
@@ -524,16 +535,24 @@ class Bot:
                 self.drop(m.get("message_id"))
                 return
 
-    def _pair(self, chat, code: str = "") -> None:
-        """/start. Chat autorizzata: aiuto. Nessuna chat autorizzata ancora: risponde col chat ID da copiare in
-        config.json. Chat non autorizzata quando la lista è già compilata: silenzio."""
-        if self._authorized(chat):
-            return self.api.send_message(chat, "✅ Sei autorizzato ad approvare i contenuti di Clinck.\n\n" + HELP,
-                                         reply_markup={"inline_keyboard": [[CLOSE]]})
-        if authorized_chats():
+    def _pair(self, chat, thread=None, user=None, kind=None) -> None:
+        """/id o /start: id del gruppo e del topic in cui è scritto, da copiare in config.json.
+        Prima della configurazione risponde in qualsiasi gruppo; dopo, solo nel gruppo Clinck (e agli utenti autorizzati)."""
+        configured = self.chat_id is not None
+        if configured and not self._authorized(chat, user):
             return
-        self.api.send_message(chat, f"Il tuo chat ID è <code>{esc(str(chat))}</code>.\nPer autorizzarlo, aggiungilo a "
-                                    "<code>telegram.authorized_chat_ids</code> in <code>social/config.json</code> e riavvia il demone.")
+        if not configured and kind == "private":
+            return self.api.send_message(chat, "Aggiungimi al gruppo Clinck e scrivi /id dentro ogni topic.")
+        topics = {v: k for k, v in (cfg().get("tg_topics") or {}).items() if v}
+        where = {"social": "Contenuti", "system": "Sistema"}.get(topics.get(thread), None)
+        lines = [f"Gruppo: <code>{esc(str(chat))}</code>",
+                 f"Topic: <code>{thread}</code>" + (f" (già impostato come {where})" if where else "") if thread
+                 else "Topic: nessuno (General). Scrivi /id dentro il topic che vuoi usare.",
+                 f"Il tuo ID utente: <code>{esc(str(user))}</code> (per <code>telegram.authorized_user_ids</code>, facoltativo)"]
+        if not configured:
+            lines.append("Copia il gruppo in <code>telegram.group_chat_id</code> e il topic in <code>tg_topics.social</code> "
+                         "(Contenuti) o <code>tg_topics.system</code> (Sistema) in <code>social/config.json</code>, poi riavvia il demone.")
+        self.api.send_message(chat, "\n".join(lines), reply_markup={"inline_keyboard": [[CLOSE]]} if configured else None, thread=thread)
 
     def _command(self, cmd: str, who: str = "?", msg_id: int | None = None, thread: int | None = None) -> None:
         reply = lambda t: self.say(t, {"inline_keyboard": [[CLOSE]]}, thread=thread or self.system)

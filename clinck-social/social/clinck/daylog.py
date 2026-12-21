@@ -1,4 +1,4 @@
-"""Messaggio del giorno nella chat privata col bot (in Five Stack era il topic «System» del gruppo): UN messaggio per giorno con tutte le notifiche, aggiornato a ogni evento.
+"""Messaggio del giorno nel topic Sistema del gruppo Clinck (come il topic «System» di Five Stack): UN messaggio per giorno con tutte le notifiche, aggiornato a ogni evento.
 
 Il messaggio del giorno è il report di analisi del mattino (file HTML) con le notifiche nella didascalia:
 
@@ -235,8 +235,8 @@ class HttpAPI:
     def _call(self, method: str, files=None, **data):
         import requests
 
-        from clinck.common import require_network
-        require_network("Telegram")
+        from clinck.common import require_telegram
+        require_telegram("Telegram")
 
         data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in data.items() if v is not None}
         r = requests.post(self.base + method, data=data, files=files, timeout=120).json()

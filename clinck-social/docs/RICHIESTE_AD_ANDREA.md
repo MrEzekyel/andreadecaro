@@ -25,18 +25,23 @@ Nessun token o chiave va incollato in chat: vanno solo nel file `social\.env`.
 
 ## Account e accessi
 
-- [ ] **5. Telegram: bot nuovo per Clinck** · *quasi fatto*
-  - Perché: le schede di approvazione arrivano lì. Non si riusa il bot di Five Stack.
+- [ ] **5. Telegram: bot nel gruppo Clinck con due topic** · *.env fatto*
+  - Perché: come in Five Stack, le schede da approvare e i pacchetti TikTok arrivano nel topic **Contenuti**, le notifiche
+    (un messaggio al giorno, cancellato dopo 7 giorni) nel topic **Sistema**.
   - Dove:
-    1. Su Telegram apri **@BotFather** → `/newbot` → nome «Clinck Social», username a scelta che finisce in `bot`.
-    2. Copia il token **direttamente** in `social\.env` alla riga `TELEGRAM_BOT_TOKEN=` (copia `social\.env.example` in `social\.env` se non c'è).
-    3. `TELEGRAM_API_ID` e `TELEGRAM_API_HASH`: da **my.telegram.org** → API development tools. Puoi usare le stesse credenziali personali già usate per Five Stack (sono del tuo account Telegram, non del bot) oppure crearne di nuove.
-    4. Il tuo chat ID: scrivi a **@userinfobot**, ti risponde con il tuo «Id». In una chat privata il chat ID è uguale al tuo ID.
-       Mettilo in `social\config.json` → `"telegram": {"authorized_chat_ids": ["IL_TUO_ID"]}` e lo username del bot in `bot_username`.
-    5. Apri la chat col nuovo bot e premi **Avvia** (un bot non può scriverti per primo).
-  - Finito quando: `.env` ha i tre valori, `python -X utf8 -m clinck status` da `social\` mostra `"chat_autorizzate": 1`.
-  - Stato al 21/12: `.env` compilato (l'ho copiato da `ClinckSocial\social\.env` nella nuova cartella). **Mancano** in `config.json`
-    il tuo chat ID (`authorized_chat_ids`) e lo username del bot (`bot_username`). Il chat ID lo trovi con @userinfobot.
+    1. **@BotFather** → `/setprivacy` → scegli il bot → **Disable** (altrimenti nel gruppo vede solo i comandi).
+    2. Aggiungi il bot al gruppo Clinck e rendilo **amministratore** con il permesso **«Elimina messaggi»**
+       (serve a togliere i messaggi temporanei e i pacchetti già pubblicati).
+    3. Crea i topic **Contenuti** e **Sistema** (gli altri topic e General il bot li ignora).
+    4. In `social\config.json`: `telegram.enabled: true` e `bot_username`. Lascia `dry_run: true`: il bot lavora davvero nel
+       gruppo, ma niente viene pubblicato e Composio resta bloccato.
+    5. Avvia il demone a mano da `social\`: `python -X utf8 -m clinck.daemon` (si ferma con Ctrl+C).
+       Scrivi **/id** nel topic Contenuti e poi nel topic Sistema: il bot risponde con l'id del gruppo, del topic e il tuo ID utente.
+    6. In `config.json`: `telegram.group_chat_id` = id del gruppo (inizia con `-100`), `tg_topics.social` = id di Contenuti,
+       `tg_topics.system` = id di Sistema. Facoltativo: `telegram.authorized_user_ids` = `["IL_TUO_ID"]` se nel gruppo ci sono
+       altre persone che non devono approvare (vuoto = può approvare chiunque sia nel gruppo). Riavvia il demone.
+  - Finito quando: `python -X utf8 -m clinck status` mostra `telegram_collegato: true` e il gruppo, e /id in Contenuti risponde
+    «già impostato come Contenuti».
 
 - [ ] **6. Instagram: account Business o Creator collegato a Facebook** · *in corso*
   - Perché: l'API di pubblicazione funziona solo con account professionali collegati a una pagina Facebook.

@@ -32,13 +32,13 @@ Fivestack non è stato modificato. La copia vecchia in `.claude\projects\R6TeamB
 - Adapter Instagram e TikTok (`publish.py`) e client Composio MCP (`composio_mcp.py`): cambiano solo gli ID degli account, che passano in configurazione.
 - Render Remotion (`render.py`) con il controllo 15-30 s.
 - Meccanica delle modifiche via `claude -p` (`jobs.py`), con prompt riscritti per Clinck.
-- Registro del giorno (`daylog.py`) come messaggio unico giornaliero, nella chat privata invece che in un topic.
+- Registro del giorno (`daylog.py`) come messaggio unico giornaliero nel topic Sistema, come in Five Stack.
 - Comandi `/stato`, `/prossime`, `/pausa`, `/riprendi`.
 
 ## Cosa va adattato
 
-- **Telegram**: da gruppo con topic a chat privata con un bot nuovo. L'abbinamento con codice diventa una lista di chat ID
-  autorizzati in configurazione (`telegram.authorized_chat_ids`); le schede e le notifiche arrivano alla prima chat della lista;
+- **Telegram** (aggiornato il 21/12): bot nuovo nel gruppo Clinck con topic Contenuti e Sistema, come Five Stack.
+  L'abbinamento con codice diventa `telegram.group_chat_id` in configurazione, più `authorized_user_ids` facoltativo;
   `/start` da una chat non autorizzata risponde col suo chat ID (serve ad Andrea per recuperarlo).
 - **Nomi**: pacchetto `fivestack` → `clinck`, attività pianificata `FiveStackDaemon` → `ClinckDaemon`, porta del lucchetto
   48775 → 48791 (così i due demoni possono convivere), sessione Pyrogram `fivestack_bot` → `clinck_bot`,
@@ -55,7 +55,7 @@ Fivestack non è stato modificato. La copia vecchia in `.claude\projects\R6TeamB
 
 - **YouTube**: fuori da `platforms` e `live_platforms`; l'adapter resta nel codice.
 - **Reddit**: fuori da `platforms`; `features.reddit_daily_posts = false` ferma i post quotidiani (`reddit-due` restituisce una lista vuota).
-- **Topic del gruppo** (`tg_topics`): vuoto, tutto va nella chat privata.
+- **Topic del gruppo** (`tg_topics`): `social` (Contenuti) e `system` (Sistema), id letti con `/id`.
 - **Versione 16:9 per lo sponsor YouTube**: `features.landscape = false`, il bottone sparisce.
 
 ## Dove Fivestack è cablato nel codice (da separare)
@@ -64,7 +64,7 @@ Fivestack non è stato modificato. La copia vecchia in `.claude\projects\R6TeamB
 |---|---|---|
 | Nome del pacchetto e del demone | `fivestack/*`, `install_daemon.ps1` (`FiveStackDaemon`) | `clinck`, `ClinckDaemon` |
 | Porta del lucchetto 48775 | `daemon.py`, `__main__.py` | 48791, letta da un'unica costante |
-| Chat ID del gruppo | stato `kv.chat_id` dopo `/start <codice>` | `telegram.authorized_chat_ids` in configurazione |
+| Chat ID del gruppo | stato `kv.chat_id` dopo `/start <codice>` | `telegram.group_chat_id` in configurazione |
 | Topic 104/121/102 | `config.json → tg_topics` | vuoto |
 | Account Instagram `r6_fivestack`, ID Composio `instagram_inport-arango`, `tiktok_orc-unwill` | `config.json` | segnaposto `DA_CONFIGURARE` |
 | Hashtag R6 | `config.json` | vuoto finché i temi non sono approvati |
@@ -77,7 +77,7 @@ Fivestack non è stato modificato. La copia vecchia in `.claude\projects\R6TeamB
 
 ## Rischi
 
-1. **Telegram in chat privata**: un bot non può scrivere per primo. Andrea deve aprire la chat e premere Avvia una volta.
+1. **Telegram nel gruppo**: il bot deve avere la privacy disattivata in @BotFather e il permesso di admin «Elimina messaggi».
 2. **TikTok in Sandbox**: un'app non revisionata pubblica solo su account privati o come bozza nella posta dell'app.
    Deciso il 21/12: TikTok si pubblica a mano (video + caption in chat, `tiktok_mode: "manual"`); Composio TikTok solo in lettura.
 3. **Instagram**: l'API di pubblicazione funziona solo con account Business o Creator collegati a una pagina Facebook. Le storie via API
@@ -96,7 +96,7 @@ Fivestack non è stato modificato. La copia vecchia in `.claude\projects\R6TeamB
 ## Ordine di lavoro
 
 0. Questo piano (fatto).
-1. Copia in `ClinckSocial`, separazione, configurazione unica, chat privata, prova offline.
+1. Copia in `ClinckSocial`, separazione, configurazione unica, prova offline (Telegram poi portato nel gruppo con topic).
 2. `docs/FUNNEL_TEMI_BOZZA.md` da approvare. **Stop**: la Fase 3 parte solo dopo l'approvazione.
 4. `landing/` con `index.html`, `privacy.html`, istruzioni di pubblicazione. Non pubblicata.
 5. `docs/RICHIESTE_AD_ANDREA.md`, aggiornato a ogni fase.

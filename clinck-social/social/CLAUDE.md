@@ -7,7 +7,7 @@ su **Instagram** (Reel e storie) e **TikTok** (bozza nell'app). Obiettivo: racco
 altro `state.db`, altra attività pianificata (`ClinckDaemon`), altra porta di lucchetto (48791), altre connessioni Composio.
 
 ## Stato
-- **Fase 1 fatta**: copia separata, configurazione unica, chat privata, dry run senza rete.
+- **Fase 1 fatta**: copia separata, configurazione unica, dry run senza rete. Telegram: gruppo Clinck con topic (deciso il 21/12).
 - **Fase 2**: temi del funnel in bozza (`../docs/FUNNEL_TEMI_BOZZA.md`), **in attesa di approvazione di Andrea**.
 - **Fase 3 non iniziata**: niente episodi, storie, script o identità visiva finché Andrea non approva i temi.
 - `dry_run: true` in `config.json`: nessuna chiamata a Telegram, Composio, Instagram, TikTok. Non metterlo a `false` senza Andrea.
@@ -16,8 +16,8 @@ altro `state.db`, altra attività pianificata (`ClinckDaemon`), altra porta di l
 - `config.json`: configurazione unica (piattaforme, flag, chat autorizzate, account, orari). Contiene anche i prezzi (`pricing`); la landing è statica e li riporta a mano.
 - `REGOLE_CONTENUTO.md`: regole vincolanti per ogni contenuto (dati demo, niente banche, niente consigli finanziari, prezzi veri).
 - `clinck/` (Python, da `social/` con `python -X utf8 -m clinck …`): `status`, `due`, `stories-due`, `render <id>`, `prezzi`.
-  - `daemon.py`: bot in chat privata + coda. Con `dry_run` gira con un finto Telegram (`console_api.py`) e scrive in `data/dryrun_outbox.jsonl`.
-  - `bot.py`: schede Approva / Scarta / Modifica / Elementi / Testi. Approvano solo le chat in `telegram.authorized_chat_ids`.
+  - `daemon.py`: bot nel gruppo + coda. Con `telegram.enabled: false` gira con un finto Telegram (`console_api.py`) e scrive in `data/dryrun_outbox.jsonl`.
+  - `bot.py`: schede Approva / Scarta / Modifica / Elementi / Testi. Risponde solo nel gruppo `telegram.group_chat_id`; topic in `tg_topics` (`social` = Contenuti, `system` = Sistema); `telegram.authorized_user_ids` facoltativo. `/id` dà gli id di gruppo, topic e utente.
   - `jobs.py`: modifiche chieste in chat applicate con `claude -p`.
   - YouTube, Reddit e 16:9 sono **disattivati da configurazione**; il codice resta.
 - `episodes/`, `stories/`: vuote fino alla Fase 3. Stesso formato di Five Stack (vedi `clinck/episodes.py`).

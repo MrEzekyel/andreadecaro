@@ -21,7 +21,7 @@ import logging
 import socket
 
 from clinck import episodes
-from clinck.common import LOCK_PORT, authorized_chats, cfg, db, kv_get, platforms
+from clinck.common import LOCK_PORT, authorized_users, cfg, db, group_chat_id, kv_get, platforms, telegram_live
 
 
 def daemon_running() -> bool:
@@ -71,7 +71,8 @@ def main() -> int:
     if a.cmd == "status":
         with db() as con:
             posts = [dict(x) for x in con.execute("SELECT episode, platform, scheduled_at, status, error FROM posts ORDER BY scheduled_at")]
-        print(json.dumps({"demone_attivo": daemon_running(), "chat_autorizzate": len(authorized_chats()), "dry_run": cfg()["dry_run"], "piattaforme": platforms(),
+        print(json.dumps({"demone_attivo": daemon_running(), "telegram_collegato": telegram_live(), "gruppo": group_chat_id(),
+                          "topic": cfg().get("tg_topics"), "utenti_autorizzati": len(authorized_users()) or "tutti i membri del gruppo", "dry_run": cfg()["dry_run"], "piattaforme": platforms(),
                           "in_pausa": bool(kv_get("paused")),
                           "episodi": [{"id": e["id"], "data": e["date"], "funnel": e["funnel"], "titolo": e["title"],
                                        "stato": episodes.state(e["id"])["status"]} for e in episodes.all_episodes()],

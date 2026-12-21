@@ -39,7 +39,8 @@ def cfg() -> dict:
 
 
 def offline() -> bool:
-    """True in dry_run (o con CLINCK_OFFLINE=1): nessuna chiamata a Telegram, Composio, Instagram, TikTok."""
+    """True in dry_run (o con CLINCK_OFFLINE=1): nessuna chiamata a Composio, Instagram, TikTok.
+    Telegram ha un interruttore suo (`telegram_live`)."""
     return bool(cfg().get("dry_run", True)) or os.environ.get("CLINCK_OFFLINE") == "1"
 
 
@@ -57,9 +58,29 @@ def feature(name: str) -> bool:
     return bool((cfg().get("features") or {}).get(name, False))
 
 
-def authorized_chats() -> list[str]:
-    """Chat ID (privati) autorizzati ad approvare. Il primo riceve schede e notifiche."""
-    return [str(x) for x in (cfg().get("telegram") or {}).get("authorized_chat_ids", []) if str(x).strip()]
+def _tg() -> dict:
+    return cfg().get("telegram") or {}
+
+
+def group_chat_id() -> str | None:
+    """Gruppo Clinck (con topic) dove arrivano schede, pacchetti e notifiche. None finché non è configurato."""
+    v = str(_tg().get("group_chat_id") or "").strip()
+    return v if v and v != "DA_CONFIGURARE" else None
+
+
+def authorized_users() -> list[str]:
+    """Utenti che possono premere i bottoni e scrivere modifiche. Vuoto = chiunque sia nel gruppo."""
+    return [str(x) for x in _tg().get("authorized_user_ids", []) if str(x).strip()]
+
+
+def telegram_live() -> bool:
+    """Il bot si collega a Telegram solo con telegram.enabled = true (anche in dry_run: la pubblicazione resta simulata)."""
+    return bool(_tg().get("enabled")) and os.environ.get("CLINCK_OFFLINE") != "1"
+
+
+def require_telegram(what: str = "Telegram") -> None:
+    if not telegram_live():
+        raise OfflineError(f"{what}: bloccato, telegram.enabled è false in config.json")
 
 
 def tiktok_manual() -> bool:

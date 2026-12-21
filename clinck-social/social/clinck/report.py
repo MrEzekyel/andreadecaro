@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from clinck import episodes
-from clinck.common import SOCIAL, TZ, authorized_chats, db, env, kv_get, require_network
+from clinck.common import SOCIAL, TZ, db, env, group_chat_id, kv_get, require_telegram
 
 REDDIT = SOCIAL / "reddit"
 
@@ -72,11 +72,10 @@ def send_report(path: Path, caption: str = "", daily: bool | None = None) -> dic
     sostituiscono il report del mattino."""
     from clinck import daylog
 
-    require_network("send-report")
-    chats = authorized_chats()
-    token, chat = env("TELEGRAM_BOT_TOKEN"), (chats[0] if chats else None)
+    require_telegram("send-report")
+    token, chat = env("TELEGRAM_BOT_TOKEN"), group_chat_id()
     if not token or not chat:
-        raise SystemExit("manca TELEGRAM_BOT_TOKEN in .env o telegram.authorized_chat_ids in config.json")
+        raise SystemExit("manca TELEGRAM_BOT_TOKEN in .env o telegram.group_chat_id in config.json")
     path = Path(path)
     if not path.exists():
         raise SystemExit(f"file non trovato: {path}")

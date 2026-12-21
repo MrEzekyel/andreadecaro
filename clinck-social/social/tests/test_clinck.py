@@ -1,4 +1,4 @@
-"""Clinck Social: chat privata, chat autorizzate, piattaforme disattivate, dry run senza rete, prezzi, TikTok a mano.
+"""Clinck Social: gruppo con topic, utenti autorizzati, piattaforme disattivate, dry run senza rete, prezzi, TikTok a mano.
 
 Nessun test contatta servizi esterni: Telegram è finto (FakeAPI) e in dry_run ogni chiamata di rete viene bloccata.
 """
@@ -23,6 +23,9 @@ from clinck import bot as botmod, common, daylog, episodes, queue, redditposts  
 
 ANDREA = "111222333"
 STRANGER = "999"
+GROUP = "-1001234567890"
+OTHER_GROUP = "-1009999999999"
+SOCIAL_TOPIC, SYSTEM_TOPIC = 10, 20
 
 
 class FakeAPI:
@@ -75,7 +78,8 @@ EPISODE = {
 
 def write_config(social: Path, **over) -> None:
     c = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
-    c["telegram"]["authorized_chat_ids"] = [ANDREA]
+    c["telegram"].update(group_chat_id=GROUP, authorized_user_ids=[ANDREA])
+    c["tg_topics"] = {"social": SOCIAL_TOPIC, "system": SYSTEM_TOPIC}
     c.update(over)
     (social / "config.json").write_text(json.dumps(c), encoding="utf-8")
 
@@ -104,41 +108,72 @@ def b(monkeypatch):
     return bot, api, social
 
 
-def cb(bot, code, chat=ANDREA, ep="E01", msg=500):
-    bot.handle_update({"callback_query": {"id": "c", "data": f"{code}:{ep}", "from": {"id": int(chat), "name": "Andrea"},
+def cb(bot, code, chat=GROUP, ep="E01", msg=500, user=ANDREA):
+    bot.handle_update({"callback_query": {"id": "c", "data": f"{code}:{ep}", "from": {"id": int(user), "name": "Andrea"},
                                           "message": {"chat": {"id": chat}, "message_id": msg}}})
 
 
-def test_card_goes_to_private_chat_with_active_platforms_only(b):
+def test_card_goes_to_group_content_topic_with_active_platforms_only(b):
     bot, api, _ = b
-    assert bot.chat_id == ANDREA
+    assert bot.chat_id == GROUP
     assert bot.send_new_pending() == 1
     card = [m for m in api.sent if m["kind"] == "video"][-1]
-    assert card["chat"] == ANDREA and card["thread"] is None  # niente topic
+    assert card["chat"] == GROUP and card["thread"] == SOCIAL_TOPIC
     assert "Instagram" in card["text"] and "TikTok" in card["text"]
     assert "YouTube" not in card["text"] and "Reddit" not in card["text"]
     buttons = [x["text"] for row in card["markup"]["inline_keyboard"] for x in row]
     assert buttons == ["✅ Approva", "🗑 Scarta", "✏️ Modifica", "📎 Elementi", "📝 Testi"]  # niente 16:9
 
 
-def test_only_authorized_chats_can_approve(b):
-    bot, api, _ = b
+def test_only_group_and_authorized_users_can_approve(b):
+    bot, api, social = b
     bot.send_new_pending()
-    cb(bot, "a", chat=STRANGER)
+    cb(bot, "a", chat=OTHER_GROUP)
+    assert api.answers[-1] == "Non autorizzato"
+    cb(bot, "a", user=STRANGER)  # nel gruppo giusto ma non in authorized_user_ids
     assert api.answers[-1] == "Non autorizzato"
     assert episodes.state("E01")["status"] == "pending"
     cb(bot, "a")
     assert episodes.state("E01")["status"] == "approved"
 
 
-def test_start_shows_chat_id_only_while_unconfigured(b):
+def test_empty_user_list_means_any_group_member(b):
+    bot, api, social = b
+    write_config(social)
+    c = json.loads((social / "config.json").read_text(encoding="utf-8"))
+    c["telegram"]["authorized_user_ids"] = []
+    (social / "config.json").write_text(json.dumps(c), encoding="utf-8")
+    bot.send_new_pending()
+    cb(bot, "a", user=STRANGER)
+    assert episodes.state("E01")["status"] == "approved"
+
+
+def test_notifications_go_to_system_topic(b):
+    bot, api, _ = b
+    bot.notify("prova di notifica")
+    msg = api.sent[-1]
+    assert msg["chat"] == GROUP and msg["thread"] == SYSTEM_TOPIC and "prova di notifica" in msg["text"]
+
+
+def _id_cmd(bot, chat, thread, user=ANDREA, kind="supergroup"):
+    bot.handle_update({"message": {"chat": {"id": chat, "type": kind}, "message_id": 3, "text": "/id@clinck_bot",
+                                   "thread": thread, "from": {"id": int(user), "name": "X"}}})
+
+
+def test_id_command_gives_group_and_topic(b):
     bot, api, social = b
     n = len(api.sent)
-    bot.handle_update({"message": {"chat": {"id": STRANGER}, "message_id": 3, "text": "/start", "from": {"name": "X"}}})
-    assert len(api.sent) == n  # lista già compilata: chi non è autorizzato non riceve nulla
-    write_config(social, telegram={"authorized_chat_ids": []})
-    bot.handle_update({"message": {"chat": {"id": STRANGER}, "message_id": 4, "text": "/start", "from": {"name": "X"}}})
-    assert STRANGER in api.sent[-1]["text"] and "authorized_chat_ids" in api.sent[-1]["text"]
+    _id_cmd(bot, OTHER_GROUP, 5)
+    _id_cmd(bot, GROUP, 7, user=STRANGER)
+    assert len(api.sent) == n  # gruppo configurato: altri gruppi e utenti non autorizzati non ricevono nulla
+    _id_cmd(bot, GROUP, SOCIAL_TOPIC)
+    assert GROUP in api.sent[-1]["text"] and "Contenuti" in api.sent[-1]["text"] and api.sent[-1]["thread"] == SOCIAL_TOPIC
+    c = json.loads((social / "config.json").read_text(encoding="utf-8"))
+    c["telegram"]["group_chat_id"] = "DA_CONFIGURARE"
+    (social / "config.json").write_text(json.dumps(c), encoding="utf-8")
+    _id_cmd(bot, OTHER_GROUP, 42, user=STRANGER)  # non ancora configurato: risponde, per poter copiare gli id
+    assert OTHER_GROUP in api.sent[-1]["text"] and "<code>42</code>" in api.sent[-1]["text"]
+    assert "group_chat_id" in api.sent[-1]["text"]
 
 
 def test_approval_schedules_instagram_and_tiktok_only(b):
@@ -185,7 +220,7 @@ def test_tiktok_manual_pack_video_caption_and_done_button(b, monkeypatch):
     monkeypatch.setattr(queue, "now", lambda: episodes.publish_at(episodes.load("E01")) + timedelta(minutes=1))
     queue.run_due(bot.notify, lambda *a: None, None, tiktok_pack(bot))
     pack = [m for m in api.sent if m["kind"] == "video" and "TikTok · E01" in (m["text"] or "")]
-    assert len(pack) == 1 and pack[0]["chat"] == ANDREA
+    assert len(pack) == 1 and pack[0]["chat"] == GROUP and pack[0]["thread"] == SOCIAL_TOPIC
     assert "<pre>Caption TikTok di prova</pre>" in pack[0]["text"]
     button = pack[0]["markup"]["inline_keyboard"][0][0]
     assert button["text"] == "✅ Pubblicato su TikTok"
@@ -215,7 +250,7 @@ def test_network_blocked_in_dry_run(b):
 
     with pytest.raises(common.OfflineError):
         ComposioMCP()
-    with pytest.raises(common.OfflineError):
+    with pytest.raises(common.OfflineError):  # telegram.enabled false (default)
         HttpAPI("token-finto").send_message("1", "x")
     with pytest.raises(common.OfflineError):
         from clinck import tg_api

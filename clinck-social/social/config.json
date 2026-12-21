@@ -8,10 +8,16 @@
     "landscape": false
   },
   "telegram": {
+    "enabled": false,
     "bot_username": "DA_CONFIGURARE",
-    "authorized_chat_ids": []
+    "group_chat_id": "DA_CONFIGURARE",
+    "authorized_user_ids": [],
+    "_nota": "Gruppo Clinck con topic, come Five Stack. enabled=true per collegare il bot anche in dry_run (la pubblicazione resta simulata). group_chat_id e gli id dei topic: scrivi /id in ogni topic. authorized_user_ids vuoto = può approvare chiunque sia nel gruppo."
   },
-  "tg_topics": {},
+  "tg_topics": {
+    "social": null,
+    "system": null
+  },
   "instagram_account": "DA_CONFIGURARE",
   "instagram_account_id": "DA_CONFIGURARE",
   "tiktok_account": "DA_CONFIGURARE",
