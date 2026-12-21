@@ -28,3 +28,10 @@ altro `state.db`, altra attività pianificata (`ClinckDaemon`), altra porta di l
 - Non pubblicare, non avviare il demone reale, non creare attività pianificate.
 - Non toccare `.env`, non stampare chiavi o token, non chiederli in chat.
 - Non cancellare codice: si disattiva con un flag.
+
+## TikTok (deciso il 21/12/2026)
+- `config.json` → `tiktok_mode: "manual"`: all'orario `daemon.tiktok_pack` manda in chat il video e la caption in `<pre>` con il bottone
+  «✅ Pubblicato su TikTok» (callback `k:<post_id>` → `manual_done`). Nessuna chiamata a TikTok, nemmeno fuori dal dry run.
+- La connessione Composio TikTok (`tiktok_account_id`) è **solo per leggere** i dati: `TIKTOK_LIST_VIDEOS` (solo video pubblici,
+  20 per pagina, cursore), `TIKTOK_QUERY_VIDEOS`, `TIKTOK_GET_USER_STATS`. Mai `TIKTOK_UPLOAD_VIDEO` o altri strumenti di scrittura.
+- Per legare un video TikTok a un episodio non c'è un ID (pubblica Andrea): si incrociano data (`report.published`) e caption.

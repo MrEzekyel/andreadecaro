@@ -25,7 +25,7 @@ Nessun token o chiave va incollato in chat: vanno solo nel file `social\.env`.
 
 ## Account e accessi
 
-- [ ] **5. Telegram: bot nuovo per Clinck**
+- [ ] **5. Telegram: bot nuovo per Clinck** · *quasi fatto*
   - Perché: le schede di approvazione arrivano lì. Non si riusa il bot di Five Stack.
   - Dove:
     1. Su Telegram apri **@BotFather** → `/newbot` → nome «Clinck Social», username a scelta che finisce in `bot`.
@@ -35,8 +35,10 @@ Nessun token o chiave va incollato in chat: vanno solo nel file `social\.env`.
        Mettilo in `social\config.json` → `"telegram": {"authorized_chat_ids": ["IL_TUO_ID"]}` e lo username del bot in `bot_username`.
     5. Apri la chat col nuovo bot e premi **Avvia** (un bot non può scriverti per primo).
   - Finito quando: `.env` ha i tre valori, `python -X utf8 -m clinck status` da `social\` mostra `"chat_autorizzate": 1`.
+  - Stato al 21/12: `.env` compilato (l'ho copiato da `ClinckSocial\social\.env` nella nuova cartella). **Mancano** in `config.json`
+    il tuo chat ID (`authorized_chat_ids`) e lo username del bot (`bot_username`). Il chat ID lo trovi con @userinfobot.
 
-- [ ] **6. Instagram: account Business o Creator collegato a Facebook**
+- [ ] **6. Instagram: account Business o Creator collegato a Facebook** · *in corso*
   - Perché: l'API di pubblicazione funziona solo con account professionali collegati a una pagina Facebook.
   - Dove:
     1. App Instagram, profilo di Clinck → ☰ → **Impostazioni e privacy** → **Tipo di account e strumenti**: se c'è «Passa a un account professionale» non lo è ancora. Passa a **Creator** o **Business** (per Clinck: Business, categoria «App»).
@@ -45,15 +47,18 @@ Nessun token o chiave va incollato in chat: vanno solo nel file `social\.env`.
     4. In `social\config.json`: `instagram_account` = username senza @, `instagram_account_id` = ID della connessione.
   - Finito quando: nelle impostazioni Instagram c'è «Account professionale», e in Composio la connessione nuova risulta attiva sull'account di Clinck.
 
-- [ ] **7. TikTok: account, app sviluppatore in Sandbox, connessione Composio**
-  - Perché: senza app revisionata TikTok accetta solo bozze nella posta dell'app (come per Five Stack): il bot ti manda la caption e pubblichi tu.
+- [ ] **7. TikTok: account e connessione Composio di sola lettura**
+  - Perché: TikTok lo pubblichi tu a mano (deciso il 21/12). All'orario il bot ti manda **il video da salvare e la caption da copiare**,
+    con il bottone «✅ Pubblicato su TikTok», come i pacchetti Reddit di Five Stack. Il demone non chiama mai TikTok.
+    La connessione serve solo a me per **leggere i dati dei video** (visualizzazioni, like, commenti, condivisioni, follower).
   - Dove:
-    1. Crea l'account TikTok di Clinck. Valuta subito l'**account Business** (Impostazioni → Account → Passa a account business): serve per il link nel profilo, altrimenti il link arriva solo oltre una soglia di follower (verifica al momento, le regole cambiano).
-    2. **developers.tiktok.com** → Manage apps → **Connect an app** → nome «Clinck Social». Aggiungi i prodotti **Login Kit** e **Content Posting API** (con «Upload» per le bozze).
-    3. Nella scheda **Sandbox** crea un sandbox e aggiungi come **target user** l'account TikTok di Clinck.
-    4. **Composio**: nuova connessione TikTok con l'app appena creata (credenziali dell'app nella configurazione di Composio, non in chat) e l'account di Clinck.
-    5. In `social\config.json`: `tiktok_account` e `tiktok_account_id` (ID della connessione).
-  - Finito quando: la connessione Composio TikTok nuova è attiva sull'account di Clinck. Il primo invio di prova lo facciamo insieme, quando decidi di uscire dal dry run.
+    1. Crea l'account TikTok di Clinck. Valuta subito l'**account Business** (Impostazioni → Account → Passa a account business):
+       serve per il link nel profilo, altrimenti il link arriva solo oltre una soglia di follower (verifica al momento, le regole cambiano).
+    2. **Composio**, nello **stesso profilo** della chiave `COMPOSIO_API_KEY` di Clinck: nuova connessione **TikTok** con l'autenticazione
+       predefinita di Composio, accedendo con l'account di Clinck. **Non serve** un'app su developers.tiktok.com né la Content Posting API.
+       Strumenti che userò, tutti di sola lettura: `TIKTOK_LIST_VIDEOS`, `TIKTOK_QUERY_VIDEOS`, `TIKTOK_GET_USER_STATS`.
+    3. In `social\config.json`: `tiktok_account` (username senza @) e `tiktok_account_id` (ID della connessione). Lascia `tiktok_mode: "manual"`.
+  - Finito quando: la connessione Composio TikTok è attiva sull'account di Clinck. Nota: `TIKTOK_LIST_VIDEOS` vede solo i video **pubblici**.
 
 ## Landing e waiting list
 
@@ -95,6 +100,6 @@ Nessun token o chiave va incollato in chat: vanno solo nel file `social\.env`.
 ## Solo quando tutto il resto è pronto (non ora)
 
 - [ ] **14. Uscire dal dry run**
-  - Perché: oggi il sistema non contatta nessun servizio. Va acceso solo dopo le voci 1, 5, 6, 7 e la Fase 3.
+  - Perché: oggi il sistema non contatta nessun servizio. Va acceso solo dopo le voci 1, 5, 6, 7 e la Fase 3. I pacchetti TikTok a mano arrivano anche in dry run (nessuna API).
   - Dove: insieme, in una sessione: `npm install` in `video\`, `dry_run: false` in `social\config.json`, una prova col demone a mano, poi eventualmente `social\install_daemon.ps1` (crea l'attività `ClinckDaemon`, separata da `FiveStackDaemon`).
   - Finito quando: una scheda di prova arriva nella tua chat col bot e un post di prova esce su Instagram.

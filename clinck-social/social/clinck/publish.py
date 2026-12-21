@@ -11,7 +11,8 @@ In dry_run nessun adapter parte: `queue` simula e `require_network` blocca comun
   (hashtag nella caption: la doc del tool parla di %23, qui si passa '#' così com'è).
   Storie (id S…): stessa strada con l'immagine JPG e `media_type: STORIES`, senza didascalia. L'API non permette sticker
   (link, sondaggi, menzioni), quindi il richiamo al sito è scritto nell'immagine.
-- TikTok: bozza nella posta dell'app (app non revisionata), poi messaggio nel gruppo con la caption da copiare.
+- TikTok: in Clinck `tiktok_mode: "manual"`, nessun adapter: video + caption in chat (daemon.tiktok_pack) e pubblica Andrea.
+  La connessione Composio TikTok serve solo a leggere i dati dei video. `TikTokDraftAdapter` resta per `"draft"`.
 - Reddit: niente API, pacchetto manuale nel gruppo (vedi bot/daemon).
 """
 from __future__ import annotations

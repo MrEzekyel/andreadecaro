@@ -1,4 +1,4 @@
-"""Clinck Social: chat privata, chat autorizzate, piattaforme disattivate, dry run senza rete, prezzi dal file unico.
+"""Clinck Social: chat privata, chat autorizzate, piattaforme disattivate, dry run senza rete, prezzi, TikTok a mano.
 
 Nessun test contatta servizi esterni: Telegram è finto (FakeAPI) e in dry_run ogni chiamata di rete viene bloccata.
 """
@@ -162,11 +162,51 @@ def test_dry_run_simulates_and_never_calls_adapters(b, monkeypatch):
     bot.send_new_pending()
     cb(bot, "a")
     monkeypatch.setattr(queue, "now", lambda: episodes.publish_at(episodes.load("E01")) + timedelta(minutes=1))
-    queue.run_due(bot.notify, lambda *a: None)
+    from clinck.daemon import tiktok_pack
+    queue.run_due(bot.notify, lambda *a: None, None, tiktok_pack(bot))
     with common.db() as con:
         st = {r["platform"]: r["status"] for r in con.execute("SELECT * FROM posts")}
-    assert st == {"instagram": "dryrun", "tiktok": "dryrun"}
-    assert episodes.state("E01")["status"] == "published"
+    assert st == {"instagram": "dryrun", "tiktok": "manual_sent"}  # TikTok a mano: esce anche in dry run, nessuna API
+    assert episodes.state("E01")["status"] == "approved"  # chiuso solo quando Andrea preme «Pubblicato su TikTok»
+
+
+def test_tiktok_manual_pack_video_caption_and_done_button(b, monkeypatch):
+    bot, api, _ = b
+    from clinck import publish
+    from clinck.daemon import tiktok_pack
+
+    class Boom:
+        def publish(self, *a, **k):
+            raise AssertionError("TikTok a mano: nessuna chiamata a TikTok")
+
+    monkeypatch.setattr(publish, "ADAPTERS", {"tiktok": Boom, "instagram": Boom})
+    bot.send_new_pending()
+    cb(bot, "a")
+    monkeypatch.setattr(queue, "now", lambda: episodes.publish_at(episodes.load("E01")) + timedelta(minutes=1))
+    queue.run_due(bot.notify, lambda *a: None, None, tiktok_pack(bot))
+    pack = [m for m in api.sent if m["kind"] == "video" and "TikTok · E01" in (m["text"] or "")]
+    assert len(pack) == 1 and pack[0]["chat"] == ANDREA
+    assert "<pre>Caption TikTok di prova</pre>" in pack[0]["text"]
+    button = pack[0]["markup"]["inline_keyboard"][0][0]
+    assert button["text"] == "✅ Pubblicato su TikTok"
+    with common.db() as con:
+        pid = con.execute("SELECT id FROM posts WHERE platform='tiktok'").fetchone()["id"]
+    assert button["callback_data"] == f"k:{pid}"
+    cb(bot, "k", ep=str(pid), msg=pack[0]["id"])
+    assert pack[0]["id"] in api.deleted
+    with common.db() as con:
+        assert con.execute("SELECT status FROM posts WHERE id=?", (pid,)).fetchone()["status"] == "manual_done"
+
+
+def test_tiktok_long_caption_goes_in_second_message(b, monkeypatch):
+    bot, api, social = b
+    from clinck.daemon import tiktok_pack
+    ep = dict(EPISODE, texts=dict(EPISODE["texts"], tiktok={"caption": "parola " * 200}))
+    tiktok_pack(bot)(7, ep, TMP / "E01.mp4")
+    video, text = api.sent[-2], api.sent[-1]
+    assert video["kind"] == "video" and video["markup"] is None
+    assert text["kind"] == "text" and text["text"].count("parola") == 200
+    assert text["markup"]["inline_keyboard"][0][0]["callback_data"] == "k:7"
 
 
 def test_network_blocked_in_dry_run(b):

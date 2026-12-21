@@ -2,8 +2,9 @@
 
 Regole: si pubblica solo se l'episodio è ancora `approved` (una modifica dopo l'approvazione lo rimette in revisione e
 sospende i post); `dry_run` in config.json simula; YouTube e Instagram automatici, Reddit = pacchetto nel gruppo da
-pubblicare a mano (bottone "✅ Pubblicato su Reddit"); TikTok = bozza nell'app + caption nel gruppo
-(bottone "✅ Pubblicato su TikTok"). Errori temporanei: nuovo tentativo dopo `retry_min`.
+pubblicare a mano (bottone "✅ Pubblicato su Reddit"); TikTok, con `tiktok_mode: "manual"` (Clinck), = video + caption
+in chat da pubblicare a mano come Reddit, senza nessuna chiamata a TikTok; con `"draft"` = bozza nell'app + caption.
+Bottone "✅ Pubblicato su TikTok". Errori temporanei: nuovo tentativo dopo `retry_min`.
 """
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from clinck import episodes
-from clinck.common import cfg, db, kv_get, log, now, platforms
+from clinck.common import cfg, db, kv_get, log, now, platforms, tiktok_manual
 
 
 def schedule(ep: dict) -> list[str]:
@@ -32,7 +33,8 @@ def schedule(ep: dict) -> list[str]:
                         "attempts=0, error=NULL", (ep["id"], p, at.isoformat(timespec="seconds")))
     log.info("%s in coda per %s: %s", ep["id"], at.isoformat(timespec="minutes"), plats)
     names = {"youtube": "YouTube", "instagram": "Instagram (storia)" if ep.get("kind") == "story" else "Instagram",
-             "reddit": "Reddit (a mano)", "tiktok": "TikTok (bozza, la pubblichi tu)"}
+             "reddit": "Reddit (a mano)",
+             "tiktok": "TikTok (a mano: video e caption in chat)" if tiktok_manual() else "TikTok (bozza, la pubblichi tu)"}
     return [names[p] for p in plats]
 
 
@@ -55,9 +57,10 @@ def upcoming() -> str:
         f"• {datetime.fromisoformat(r['scheduled_at']):%d/%m %H:%M} · {r['episode']} · {r['platform']}" for r in rows)
 
 
-def run_due(notify, reddit_pack, tiktok_msg=None) -> int:
+def run_due(notify, reddit_pack, tiktok_msg=None, tiktok_pack=None) -> int:
     """Pubblica i post scaduti. `reddit_pack(post_id, ep, video)` manda il pacchetto Reddit nel gruppo;
-    `tiktok_msg(post_id, ep, res)` il messaggio con la caption TikTok, dopo che la bozza è arrivata.
+    `tiktok_msg(post_id, ep, res)` il messaggio con la caption TikTok, dopo che la bozza è arrivata (modalità draft);
+    `tiktok_pack(post_id, ep, video)` il pacchetto TikTok a mano, video + caption (modalità manual).
     Gli esiti del giro vanno nel messaggio del giorno (topic System), una riga per piattaforma: `notify` riceve una lista
     di (sezione, testo)."""
     from clinck.daylog import label
@@ -91,6 +94,13 @@ def run_due(notify, reddit_pack, tiktok_msg=None) -> int:
             reddit_pack(r["id"], ep, video)
             _set(r["id"], status="manual_sent")
             out.append(("reddit", f"📦 Pacchetto pronto in Social Content · {label(ep)}"))
+            continue
+        if r["platform"] == "tiktok" and tiktok_manual():  # nessuna API: video e caption in chat, pubblichi tu
+            if not tiktok_pack:
+                continue
+            tiktok_pack(r["id"], ep, video)
+            _set(r["id"], status="manual_sent")
+            out.append(("tiktok", f"📦 Video e caption in chat, da pubblicare a mano · {label(ep)}"))
             continue
         if c["dry_run"] or r["platform"] not in c["live_platforms"]:
             _set(r["id"], status="dryrun", published_at=t.isoformat(timespec="seconds"))

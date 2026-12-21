@@ -16,6 +16,8 @@
   "instagram_account_id": "DA_CONFIGURARE",
   "tiktok_account": "DA_CONFIGURARE",
   "tiktok_account_id": "DA_CONFIGURARE",
+  "tiktok_mode": "manual",
+  "_nota_tiktok": "manual = il demone manda in chat video + caption e pubblichi tu dal telefono (come Reddit in Five Stack); la connessione Composio TikTok serve solo a LEGGERE i dati dei video (TIKTOK_LIST_VIDEOS, TIKTOK_QUERY_VIDEOS, TIKTOK_GET_USER_STATS). draft = vecchio sistema di Five Stack, bozza caricata nell'app.",
   "default_time": "18:00",
   "story_times": {
     "A": "13:00",

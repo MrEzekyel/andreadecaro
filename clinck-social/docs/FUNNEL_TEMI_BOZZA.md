@@ -86,7 +86,7 @@ più 1-2 storie Instagram al giorno. Orari da rivedere dopo 2 settimane con i da
 - **Storie**: rotazione dello slot delle 13:00 fra `problema` (domanda o sondaggio scritto), `demo` (una schermata con una frase) e
   `waitlist` (richiamo alla lista d'attesa). Lo slot delle 19:00 c'è solo nei giorni dei video: anteprima del Reel o conto alla rovescia.
 - **Approvazione**: niente esce senza il tuo ✅ (le storie non si pubblicano da sole, a differenza di Five Stack).
-- **TikTok**: con l'app in Sandbox arriva una bozza nella posta dell'app; il bot ti manda la caption da copiare.
+- **TikTok**: a mano. All'orario il bot ti manda il video da salvare e la caption da copiare; pubblichi tu e premi «Pubblicato».
 
 ## Link alla waiting list
 

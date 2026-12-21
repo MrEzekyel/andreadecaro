@@ -33,7 +33,8 @@ HELP = ("<b>Come funziona</b>\n"
         "🎬 Una scheda per video o storia. Stato, ultima operazione e note restano scritti sotto.\n"
         "✅ Approva · 🗑 Scarta · ✏️ Modifica (premi e scrivi cosa cambiare, o rispondi alla scheda) · "
         "📎 Elementi (manda le immagini, poi ✅ Fatto) · 📝 Testi.\n"
-        "TikTok: la bozza arriva nell'app, qui trovi la caption; premi «Pubblicato» e il messaggio sparisce.\n\n"
+        "TikTok: all'orario ti arrivano il video da salvare e la caption da copiare; lo pubblichi tu, "
+        "premi «Pubblicato» e il messaggio sparisce.\n\n"
         "⚙️ Un messaggio al giorno con report e notifiche, cancellato dopo 7 giorni.\n\n"
         "<b>Comandi</b>: /stato · /prossime · /pausa · /riprendi")
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".heic"}

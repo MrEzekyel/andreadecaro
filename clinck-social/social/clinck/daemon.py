@@ -78,6 +78,26 @@ def tiktok_msg(bot: Bot):
     return send
 
 
+def tiktok_pack(bot: Bot):
+    """Pacchetto TikTok a mano (tiktok_mode "manual"), come quello di Reddit: il video da salvare e la caption in <pre>
+    (un tocco la copia), con il bottone "✅ Pubblicato su TikTok". Un solo messaggio se la caption entra nella
+    didascalia del video (1024 caratteri), altrimenti video + messaggio con la caption."""
+    def send(post_id: int, ep: dict, video: Path) -> None:
+        cap = episodes.text_for(ep, "tiktok")["caption"].strip()
+        kb = {"inline_keyboard": [[{"text": "✅ Pubblicato su TikTok", "callback_data": f"k:{post_id}"}]]}
+        head = (f"🎵 <b>TikTok · {ep['id']}</b> · da pubblicare a mano\n"
+                "Tieni premuto il video → <b>Salva nella galleria</b>, poi in TikTok (account di Clinck) <b>+</b> → Carica, "
+                "incolla la caption e pubblica. Poi premi il bottone qui sotto.\n\n")
+        box = f"<b>Caption</b> · tocca il riquadro per copiare\n<pre>{html.escape(cap)}</pre>"
+        keep = lambda m: bot._remember(m["message_id"], ep["id"], f"manual:{post_id}")  # spariscono con «Pubblicato»
+        if len(head) + len(box) <= 1024:
+            keep(bot.api.send_video(bot.chat_id, video, head + box, reply_markup=kb, thread=bot.social))
+            return
+        keep(bot.api.send_video(bot.chat_id, video, head.strip(), thread=bot.social))
+        keep(bot.api.send_message(bot.chat_id, box, reply_markup=kb, thread=bot.social))
+    return send
+
+
 def _chunks(text: str, n: int) -> list[str]:
     """Spezza un testo lungo in pezzi da n caratteri (Telegram accetta 4096 caratteri per messaggio)."""
     return [text[i:i + n] for i in range(0, len(text), n)] or [""]
@@ -100,7 +120,7 @@ def work(bot: Bot) -> None:
             redditposts.send_due(bot.api, bot.chat_id, thread=bot.social,
                                  remember=lambda mid, pid: bot._remember(mid, "reddit", f"manual:{pid}"))
         if bot.chat_id:
-            queue.run_due(bot.notify, reddit_pack(bot), tiktok_msg(bot))
+            queue.run_due(bot.notify, reddit_pack(bot), tiktok_msg(bot), tiktok_pack(bot))
             cleanup(bot)
     except Exception:
         log.exception("errore nel giro di lavoro")

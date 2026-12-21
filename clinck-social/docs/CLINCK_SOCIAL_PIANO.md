@@ -79,7 +79,7 @@ Fivestack non è stato modificato. La copia vecchia in `.claude\projects\R6TeamB
 
 1. **Telegram in chat privata**: un bot non può scrivere per primo. Andrea deve aprire la chat e premere Avvia una volta.
 2. **TikTok in Sandbox**: un'app non revisionata pubblica solo su account privati o come bozza nella posta dell'app.
-   Si tiene lo schema di Fivestack (bozza + caption da copiare), quindi ogni TikTok richiede un passaggio a mano.
+   Deciso il 21/12: TikTok si pubblica a mano (video + caption in chat, `tiktok_mode: "manual"`); Composio TikTok solo in lettura.
 3. **Instagram**: l'API di pubblicazione funziona solo con account Business o Creator collegati a una pagina Facebook. Le storie via API
    non hanno sticker con link: il richiamo alla waiting list va scritto nell'immagine, o la storia va fatta a mano.
 4. **Contenuto finanziario**: un'affermazione sbagliata (collegamento alla banca, risparmio garantito) è più grave che in Fivestack.

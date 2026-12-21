@@ -62,6 +62,11 @@ def authorized_chats() -> list[str]:
     return [str(x) for x in (cfg().get("telegram") or {}).get("authorized_chat_ids", []) if str(x).strip()]
 
 
+def tiktok_manual() -> bool:
+    """TikTok a mano (default): niente caricamento via API, video + caption in chat."""
+    return cfg().get("tiktok_mode", "manual") != "draft"
+
+
 def pricing() -> dict:
     """Prezzi da config.json → pricing. La landing è statica e li riporta a mano: vanno tenuti uguali."""
     return cfg()["pricing"]
