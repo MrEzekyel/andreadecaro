@@ -5,7 +5,7 @@
   python -X utf8 -m clinck stories-due         storie da creare (slot di domani, e di oggi se mancano 2+ ore), col modello proposto
   python -X utf8 -m clinck render S261213A      rende una storia (JPG) e la manda nel gruppo
   python -X utf8 -m clinck reddit-due          post Reddit quotidiani da scrivere, con l'argomento proposto
-  python -X utf8 -m clinck prezzi              prezzi e sconto early bird da landing/offerta.json (gli unici citabili)
+  python -X utf8 -m clinck prezzi              prezzi e offerte early bird da config.json → pricing (gli unici citabili)
   python -X utf8 -m clinck agenda [--day D]    cosa esce oggi (o il giorno D), a che ora e dove
   python -X utf8 -m clinck published DAL AL    cosa è uscito davvero nel periodo, con gli URL
   python -X utf8 -m clinck week [--day D]      lunedì e domenica della settimana precedente

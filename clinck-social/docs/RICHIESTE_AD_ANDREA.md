@@ -1,30 +1,27 @@
 # Cosa serve da te (Andrea)
 
-Aggiornato alla fine del lavoro del 21/12/2026 (fasi 0, 1, 2 e 4 fatte; la Fase 3 aspetta la tua approvazione).
+Aggiornato il 21/12/2026 dopo le tue risposte (fasi 0, 1, 2 e 4 fatte; la Fase 3 aspetta la sessione sui temi).
+Il progetto ora sta nel repository `MrEzekyel/andreadecaro`, cartella `clinck-social/`, branch `claude/clinck-social`.
 In ordine: prima le decisioni che bloccano, poi gli account, poi il resto. Ogni voce: **perché**, **dove**, **come capisci di aver finito**.
 Nessun token o chiave va incollato in chat: vanno solo nel file `social\.env`.
 
 ## Decisioni (bloccano il lavoro successivo)
 
-- [ ] **1. Approvare i temi del funnel e il calendario**
-  - Perché: senza approvazione non parte la Fase 3 (routine, template Remotion, episodi).
-  - Dove: `docs/FUNNEL_TEMI_BOZZA.md`. Rispondi in chat con le idee che tieni («sì T1, T3, M1, M3, B2…»), orari, bio, hashtag, se compari tu (T10, B4).
-  - Finito quando: mi hai scritto «temi approvati» con l'elenco.
+- [ ] **1. Approvare i temi del funnel, il calendario e lo stile dei video** · *in una sessione dedicata*
+  - Perché: senza approvazione non parte la Fase 3 (routine, template, episodi).
+  - Dove: `docs/FUNNEL_TEMI_BOZZA.md`. Nella sessione dedicata: le idee che tieni, orari, bio, hashtag, se compari tu (T10, B4).
+    Porta **qualche esempio di spot** che ti piace (link o file): il livello richiesto è da pubblicità televisiva, e gli esempi
+    decidono come si producono i video (riprese, voce, musica, strumenti di generazione).
+  - Finito quando: mi hai scritto «temi approvati» con l'elenco e lo stile dei video è deciso.
 
-- [ ] **2. Confermare i prezzi**
-  - Perché: `apple-pay-tracker/CLAUDE.md` dice 1,99 €/mese o 15 €/anno con 2 mesi gratis; questa campagna usa 4 €/mese e 48 €/anno. Una delle due va corretta.
-  - Dove: `landing/offerta.json` (unico file dei prezzi) e, se cambia il modello, `apple-pay-tracker/CLAUDE.md`.
-  - Finito quando: i due documenti dicono la stessa cosa. Prova: `python -X utf8 -m clinck prezzi` da `social\`.
+- [x] **2. Prezzi** · *deciso il 21/12*: 3,99 €/mese o 35,99 €/anno; in lista d'attesa 2 mesi a 1,99 € oppure il primo anno a 23,99 €.
+  - Resta solo da allineare `apple-pay-tracker/CLAUDE.md` (dice ancora 1,99 €/mese o 15 €/anno con 2 mesi gratis).
+  - Controllo: `python -X utf8 -m clinck prezzi` da `social\`.
 
-- [ ] **3. Decidere la durata dello sconto early bird**
-  - Perché: oggi `EARLY_BIRD_DURATION` è `TBD`, quindi la pagina e i video BOFU non possono dire per quanto vale lo sconto. Va deciso prima di pubblicare.
-  - Dove: `landing/offerta.json` → `EARLY_BIRD_DURATION` (es. `"per i primi 12 mesi"`, `"per sempre, finché resti abbonato"`). Se vuoi posti limitati: `EARLY_BIRD_SEATS`.
-  - Finito quando: la landing, aperta in locale, mostra la durata sotto i prezzi e nella FAQ.
+- [x] **3. Durata dello sconto** · *deciso*: 2 mesi per il mensile, il primo anno per l'annuale. Posti illimitati.
 
-- [ ] **4. Rispondere alle domande aperte**
-  - Perché: ho preso l'ipotesi più prudente su ognuna, ma alcune cambiano i testi (Apple Pay, solo iPhone, banca obbligatoria o no).
-  - Dove: `docs/DOMANDE.md`.
-  - Finito quando: ogni domanda ha una risposta (anche «va bene l'ipotesi»).
+- [ ] **4. Tre domande nuove** (11-13 in `docs/DOMANDE.md`): dov'è il codice Enable Banking, 23,88 o 23,99 €, rinnovo dell'annuale.
+  - Finito quando: ognuna ha una risposta (anche «va bene l'ipotesi»).
 
 ## Account e accessi
 
@@ -67,8 +64,8 @@ Nessun token o chiave va incollato in chat: vanno solo nel file `social\.env`.
 
 - [ ] **9. Endpoint della waiting list (lo prepari tu)**
   - Perché: il form oggi non invia nulla (segnaposto `WAITLIST_ENDPOINT_URL`).
-  - Dove: tabella e funzione su Supabase con doppio opt-in, contratto in `landing/PUBBLICARE.md` → «Endpoint della waiting list». Ricorda CORS e `verify_jwt`. Poi l'URL va in `landing/offerta.json` → `WAITLIST_ENDPOINT_URL`.
-  - Finito quando: un'iscrizione di prova dalla pagina pubblicata mostra «Controlla la tua email», arriva l'email di conferma e la riga è nel database con `utm_*`, `episode` e `intent`.
+  - Dove: tabella e funzione su Supabase con doppio opt-in, contratto in `landing/PUBBLICARE.md` → «Endpoint della waiting list». Ricorda CORS e `verify_jwt`. Poi l'URL va in `landing/index.html`, costante `WAITLIST_ENDPOINT_URL` nello script.
+  - Finito quando: un'iscrizione di prova dalla pagina pubblicata mostra «Controlla la tua email», arriva l'email di conferma e la riga è nel database con `utm_*`, `episode` e `offer`.
 
 - [ ] **10. Informativa privacy e testi legali**
   - Perché: è una bozza, con parti da completare (indirizzo, email di contatto, fornitore delle email, regione Supabase, età minima, tempi di conservazione).
@@ -90,7 +87,7 @@ Nessun token o chiave va incollato in chat: vanno solo nel file `social\.env`.
   - Dove: un SVG o PNG 1024×1024 del logo, se esiste; altrimenti dimmelo e in Fase 3 propongo un logotipo coerente con il design dell'app.
   - Finito quando: il file è nel progetto o hai deciso di usare solo la scritta.
 
-- [ ] **13. Scegliere la musica**
+- [ ] **13. Scegliere la musica** (da decidere insieme allo stile dei video, voce 1)
   - Perché: per Five Stack si usa NCS, che richiede il credito e non è pensata per un prodotto commerciale; con Clinck è più prudente una fonte con licenza chiara per uso commerciale. Le API non permettono di usare la musica di Instagram o TikTok.
   - Dove: scegli una fonte, ad esempio Pixabay Music (gratuita, uso commerciale; evitare le tracce con «Content ID registered») o un abbonamento come Epidemic Sound o Artlist (licenza chiara, a pagamento). Indica anche le regole: un brano per funnel o uno per video, genere, volume sotto la voce.
   - Finito quando: mi hai detto fonte e regole; le annoto in `config.json → music_credits` e in `video/public/music/SOURCES.md`.

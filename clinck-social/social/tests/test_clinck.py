@@ -202,7 +202,8 @@ def test_story_rotation_from_config(b):
     assert rot <= {"problema", "demo", "waitlist"}
 
 
-def test_prices_from_single_file(b):
+def test_prices_from_config(b):
     p = common.price_table()
-    assert (p["full_monthly"], p["full_yearly"], p["early_monthly"], p["early_yearly"]) == (4, 48, 2, 36)
-    assert p["duration"] == "TBD"
+    assert (p["full_monthly"], p["full_yearly"], p["early_monthly"], p["early_yearly"]) == (3.99, 35.99, 1.99, 23.99)
+    assert p["early_monthly_months"] == 2 and p["seats"] is None
+    assert p["yearly_saving_pct"] == 25

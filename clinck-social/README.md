@@ -1,6 +1,7 @@
-# ClinckSocial
+# Clinck Social
 
 Campagna social semi-automatica e waiting list di **Clinck**. Copia separata del sistema di Five Stack.
+Sta nella cartella `clinck-social/` del repository dell'app (l'app è in `../apple-pay-tracker/`). Il repository è pubblico: niente segreti qui.
 
 - **Prima cosa da leggere**: [`docs/RICHIESTE_AD_ANDREA.md`](docs/RICHIESTE_AD_ANDREA.md)
 - `docs/`: piano (`CLINCK_SOCIAL_PIANO.md`), temi del funnel in bozza (`FUNNEL_TEMI_BOZZA.md`), domande aperte (`DOMANDE.md`)

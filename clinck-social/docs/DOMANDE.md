@@ -1,44 +1,62 @@
-# Domande aperte e ipotesi prese
+# Domande e risposte
 
-Per ognuna: la domanda, l'ipotesi con cui sono andato avanti (la più prudente) e cosa cambia se la risposta è diversa.
+Le prime 10 hanno avuto risposta da Andrea il 21/12/2026: sotto c'è la decisione e cosa ho cambiato.
+Le ultime (11-13) sono nuove, nate dalle risposte: per ognuna c'è l'ipotesi prudente con cui vado avanti.
 
-1. **Prezzi: quali valgono?** `apple-pay-tracker/CLAUDE.md` dice «2 mesi gratis, poi 1,99 €/mese o 15 €/anno», deciso e «non più da discutere».
-   Il prompt della campagna dice 4 €/mese e 48 €/anno.
-   *Ipotesi*: valgono quelli del prompt, che è più recente. Sono tutti in `landing/offerta.json`: se cambiano, si cambia solo lì.
-   *Da decidere anche*: i 2 mesi gratis restano? Oggi la landing non li cita.
+## Decise
 
-2. **Durata dello sconto early bird** (`EARLY_BIRD_DURATION` = `TBD`). Per sempre, 12 mesi, il primo anno?
-   *Ipotesi*: finché è `TBD` la landing non scrive nessuna durata e la FAQ dice che verrà comunicata via email prima del lancio.
-   Va decisa **prima di pubblicare**: chi si iscrive deve sapere per quanto vale lo sconto.
+1. **Prezzi.** Prezzo pieno **3,99 €/mese** oppure **35,99 €/anno** (4 × 12 − 25% − 0,01). Chi entra in lista d'attesa sceglie
+   **una** offerta: **2 mesi a 1,99 €** (poi prezzo pieno) oppure **il primo anno a 23,99 €**.
+   Fatto: `social/config.json` → `pricing`, landing, regole di contenuto, idee BOFU. Il form chiede quale offerta si preferisce (`offer`).
+   Resta da allineare `apple-pay-tracker/CLAUDE.md`, che dice ancora «2 mesi gratis, poi 1,99 €/mese o 15 €/anno».
 
-3. **Posti limitati?** Il prompt dice «lo sconto e i posti si citano solo se veri».
-   *Ipotesi*: nessun limite di posti (`early_bird_seats: null`), quindi la pagina non parla di posti.
+2. **Durata dello sconto.** Coperta dalla 1: il mensile vale 2 mesi, l'annuale il primo anno. `EARLY_BIRD_DURATION` non esiste più.
 
-4. **Cosa dire dell'automazione.** Oggi l'app traccia in automatico i pagamenti Apple Pay con i Comandi rapidi di iOS, e `MARKETING.md`
-   dell'app usa «niente collegamento bancario» come messaggio principale. Il prompt chiede di non spiegare come funziona l'automatico
-   perché dipende da un contratto non ancora firmato.
-   *Ipotesi*: ovunque solo «tracciamento automatico delle spese». Non cito né Apple Pay né le banche, né in positivo né in negativo.
-   *Da chiarire*: si può dire «solo iPhone»? Oggi la landing chiede «usi iPhone?» e la FAQ dice che al lancio l'app è per iPhone.
+3. **Posti.** Illimitati (`pricing.seats: null`): non si parla mai di posti limitati.
 
-5. **Campo «banca principale» nel form**: serve per capire quali banche collegare in futuro? È obbligatorio?
-   *Ipotesi*: facoltativo (meno attrito, meno dati) e l'etichetta non promette nulla: «Qual è la tua banca principale?».
-   «Usi un iPhone?» invece è obbligatorio, perché decide se la persona potrà usare l'app al lancio.
+4. **Come funziona l'automatico.** Oggi l'app legge i pagamenti con un account Enable Banking collegato. Diventerà multi-utente:
+   ogni account si aggiorna da ogni 10 minuti (se il piano a pagamento di Enable Banking lo permette) a 4 volte al giorno in orari
+   fissi, con la notifica «Nuovi pagamenti aggiunti, verificali».
+   Nei contenuti resta «tracciamento automatico delle spese» senza promettere il collegamento alla banca (vedi la 11).
 
-6. **Prezzi in un file unico**: la Fase 1 chiede un'unica configurazione con anche i prezzi, la Fase 4 chiede che la pagina li legga
-   da un file. La pagina sarà pubblica, la configurazione social contiene gli ID degli account Composio.
-   *Ipotesi*: i prezzi stanno solo in `landing/offerta.json` (pubblicabile); `social/config.json` lo indica con `pricing_file`
-   e il codice social lo legge da lì. Un solo posto per i prezzi, niente dati interni sul sito.
+5. **Campo banca.** Facoltativo; si potranno collegare tutte le banche coperte da Enable Banking. Il menu della landing resta
+   con le banche più diffuse più «Altra».
 
-7. **Storie in pubblicazione automatica**: in Fivestack, se nessuno decide, la storia esce da sola.
-   *Ipotesi*: in Clinck no (`stories_autopublish: false`): con contenuti finanziari niente esce senza un sì.
+6. **Prezzi da file.** No: la pagina è statica. Tolto `landing/offerta.json`; prezzi scritti in `index.html`, endpoint in una costante
+   dello script. Il sistema social li prende da `config.json` → `pricing`: se cambiano, vanno cambiati in tutti e due.
 
-8. **Git**: la cartella di Fivestack non è sotto git, quindi non c'era un branch da creare.
-   *Ipotesi*: ho inizializzato un repository git **locale** in `ClinckSocial` (nessun remoto) per fare un commit per fase.
+7. **Storie senza pubblicazione automatica.** Confermato (`stories_autopublish: false`).
 
-9. **Video Remotion**: ho copiato `video/src` come base tecnica (render, modello delle storie), ma l'identità è quella di R6.
-   *Ipotesi*: non si tocca finché i temi non sono approvati; in Fase 3 si crea l'identità Clinck dal design system dell'app.
-   La musica NCS non è copiata: per Clinck serve una fonte nuova (vedi richieste).
+8. **Git.** Il codice di Clinck sta su `MrEzekyel/andreadecaro`. ClinckSocial ora è la cartella `clinck-social/` di quel repository,
+   con la sua storia, sul branch `claude/clinck-social` (creato dal branch dell'app `claude/apple-pay-payment-tracker-6o1dxc`).
+   Attenzione: il repository è **pubblico**, quindi tutto quello che sta in `clinck-social/` è leggibile da chiunque.
+   Per questo i loghi e le icone di Rainbow Six ereditati da Five Stack (`video/public/brand`, `ranks`, `bg-facility.webp`)
+   non sono nel repository, nemmeno nella storia: restano solo in locale, ignorati da git.
 
-10. **Sezione «da verificare» nell'app**: il prompt cita «i pagamenti da verificare» come idea MOFU. Nell'app esistono il controllo di fine
-    mese (`MonthCheck`, «ti è sfuggito qualcosa?») e il recupero delle spese non arrivate (`RecoverSheet`).
-    *Ipotesi*: l'episodio mostra il controllo di fine mese. Da confermare guardando l'app.
+9. **Livello dei video.** Spot pubblicitario televisivo, professionale, non semplice motion graphics. Andrea può mandare esempi.
+   Conseguenza per la Fase 3: Remotion da solo non basta. Servono riprese vere o generate (persone, luoghi, iPhone in mano),
+   voce, musica con licenza e un montaggio da spot; Remotion resta per le parti con l'interfaccia dell'app e i prezzi.
+   Da decidere nella sessione dedicata ai temi, partendo dagli esempi.
+
+10. **Pagamenti da verificare.** Verificato nel codice attuale (`origin/claude/apple-pay-payment-tracker-6o1dxc`, 21/12):
+    - c'è il controllo di fine mese (`components/MonthCheck.tsx`): a mese chiuso chiede se il totale corrisponde all'estratto conto
+      («Sì, corrisponde» / «Manca qualcosa»);
+    - c'è la revisione dell'import dell'estratto conto (`screens/ImportReviewScreen.tsx`) con la sezione **«Da controllare»** in cima,
+      poi le righe per esercente, poi **«Escluse»**;
+    - **non** c'è ancora una lista di «nuovi pagamenti da verificare» né la notifica «Nuovi pagamenti aggiunti, verificali».
+    Quindi i video possono mostrare solo il controllo di fine mese e la revisione dell'import. La notifica e la verifica dei nuovi
+    pagamenti si mostrano solo quando esistono nell'app.
+
+## Nuove
+
+11. **Enable Banking non è nel codice su GitHub.** Sul branch dell'app non c'è nessuna integrazione Enable Banking: l'automatico
+    passa ancora da Comandi rapidi e notifiche di Wallet (`supabase/functions/ingest-payment`), e `apple-pay-tracker/README.md`
+    dice «Nessun collegamento bancario (Open Banking / PSD2)». Forse il lavoro è in locale o su un branch non pubblicato.
+    *Ipotesi*: i contenuti non nominano né banche né Apple Pay, come prima. Quando la versione multi-utente esiste, si decide
+    se dire «colleghi la tua banca».
+
+12. **Annuale early bird: quanto esattamente?** Nelle richieste hai scritto «1,99 × 12» (= 23,88 €), nelle domande
+    «2 × 12 − 0,02» (= 23,98 €), indicato come 23,99 €. *Ipotesi*: **23,99 €**, il valore finale che hai scritto.
+
+13. **Dopo il primo anno scontato.** *Ipotesi*: l'annuale si rinnova a prezzo pieno (35,99 €). La landing dice «il primo anno a
+    23,99 €» e «prezzo pieno 35,99 € all'anno», senza scrivere il rinnovo in modo esplicito. Da confermare prima di pubblicare.

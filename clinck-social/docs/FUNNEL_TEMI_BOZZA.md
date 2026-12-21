@@ -4,7 +4,7 @@
 Quando approvi (anche in parte: «sì T1, T3, M2…», «togli B6»), parte la Fase 3.
 
 Regole applicate a tutte le idee (`social/REGOLE_CONTENUTO.md`): solo dati demo, «tracciamento automatico delle spese» senza dire come,
-nessun collegamento alle banche, nessun consiglio finanziario o risparmio promesso, prezzi solo da `landing/offerta.json`,
+nessun collegamento alle banche, nessun consiglio finanziario o risparmio promesso, prezzi solo da `python -X utf8 -m clinck prezzi`,
 hook leggibile dal primo fotogramma, 15-30 s, italiano.
 
 Le funzioni citate nei MOFU esistono nell'app (verificate nel codice di `apple-pay-tracker`, schermata indicata tra parentesi).
@@ -50,19 +50,20 @@ finanziario. Se lo vuoi, si fa un episodio a parte con regole dedicate.
 
 ## BOFU · Convertire (waiting list con sconto early bird)
 
-Obiettivo: iscrizione su `clinck.it`. Prezzi letti da `landing/offerta.json` al momento del render. Durata 15-20 s.
-**Prima di pubblicare un BOFU va decisa la durata dello sconto** (oggi `TBD`): senza, il video non dice «per quanto tempo».
+Obiettivo: iscrizione su `clinck.it`. Prezzi da `social/config.json` → `pricing` al momento del render. Durata 15-20 s.
+Offerta early bird (decisa il 21/12): prezzo pieno 3,99 €/mese o 35,99 €/anno; chi è in lista sceglie **2 mesi a 1,99 €**
+(poi 3,99 €) **oppure il primo anno a 23,99 €**. Posti illimitati: nessuna urgenza finta.
 
 | # | Hook | Scena | Durata |
 |---|---|---|---|
 | B1 | «Clinck non è ancora sull'App Store. Puoi entrare prima.» | Tre schermate dell'app in sequenza, poi il form della waiting list. | 15 s |
-| B2 | «4 € al mese. Per chi si iscrive adesso: 2.» | Prezzo pieno barrato, prezzo early bird mensile. Numeri da config. | 15 s |
-| B3 | «48 € l'anno? Per la lista d'attesa: 36.» | Stesso schema per l'annuale (−25%). | 15 s |
+| B2 | «3,99 € al mese. Per chi è in lista: 1,99 € i primi 2 mesi.» | Prezzo pieno barrato, prezzo early bird mensile. Numeri da config. | 15 s |
+| B3 | «Un anno di Clinck a 23,99 €. Solo per la lista d'attesa.» | Annuale pieno 35,99 € barrato, 23,99 € il primo anno (circa 2 € al mese). | 15 s |
 | B4 | «Perché una lista d'attesa?» | Andrea spiega in 15 s: app fatta da una persona, prima di pagare Apple vuole sapere se interessa. Onesto, niente urgenza finta. | 20 s |
 | B5 | «Tre cose che Clinck fa. In 15 secondi.» | Riassunto veloce di M1, M3, M5, poi «lista d'attesa: link in bio». | 15 s |
 | B6 | «Quanto costa, quando esce, cosa fa.» | FAQ lampo. Sul «quando esce»: «ti scriviamo noi», nessuna data inventata. | 20 s |
 | B7 | Risposta a un commento vero («Ma è gratis?») | Formato risposta ai commenti di TikTok/IG, con il prezzo early bird. Si fa solo quando arriva un commento vero. | 15 s |
-| B8 | «Prenota il prezzo, paghi solo al lancio.» | Il pulsante «Prenota a prezzo scontato» della landing. Da confermare: chi prenota oggi non paga niente (vero finché non ci sono pagamenti). | 15 s |
+| B8 | «Scegli l'offerta oggi, paghi solo al lancio.» | Il form della landing con la scelta fra le due offerte. Chi si iscrive oggi non paga niente (vero finché non ci sono pagamenti). | 15 s |
 | B9 | «L'app che uso tutti i giorni per le mie spese.» | Una giornata con Clinck in demo (mattina, pranzo, sera), chiusura sulla waiting list. | 20 s |
 
 ---

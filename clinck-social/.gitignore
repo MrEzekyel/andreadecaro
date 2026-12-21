@@ -3,3 +3,8 @@ video/build/
 video/out/
 __pycache__/
 .env
+
+# Marchi e immagini di Rainbow Six ereditati da Five Stack: solo in locale, mai nel repository pubblico
+video/public/brand/
+video/public/ranks/
+video/public/bg-facility.webp

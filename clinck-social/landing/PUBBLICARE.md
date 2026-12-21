@@ -1,7 +1,7 @@
 # Pubblicare la landing su clinck.it
 
-**Non è pubblicata.** Prima di farlo servono: durata dello sconto decisa (`EARLY_BIRD_DURATION` in `offerta.json`),
-endpoint della waiting list pronto (`WAITLIST_ENDPOINT_URL`), informativa rivista da un professionista, le 3 schermate in `img/`.
+**Non è pubblicata.** Prima di farlo servono: endpoint della waiting list pronto (costante `WAITLIST_ENDPOINT_URL` nello script
+di `index.html`), informativa rivista da un professionista, le 3 schermate in `img/`.
 
 ## Contenuto della cartella
 
@@ -9,15 +9,15 @@ endpoint della waiting list pronto (`WAITLIST_ENDPOINT_URL`), informativa rivist
 |---|---|
 | `index.html` | la pagina (CSS e JS inclusi, nessuna risorsa esterna) |
 | `privacy.html` | bozza dell'informativa privacy |
-| `offerta.json` | **unico posto** di prezzi, sconti, durata, posti ed endpoint. La pagina lo legge all'apertura |
 | `img/schermata-1.png` … `-3.png` | da aggiungere: schermate dell'app con **dati demo** (Home, elenco spese, spese divise) |
 | `PUBBLICARE.md` | questo file (non serve online, ma non fa danni) |
 
-Per cambiare un prezzo si cambia solo `offerta.json`. Anche il sistema social lo legge (`python -X utf8 -m clinck prezzi`).
+La pagina è **statica**: prezzi e offerte sono scritti nel testo di `index.html`. Se cambiano, vanno cambiati lì e in
+`social/config.json` → `pricing` (da cui il sistema social prende i numeri per i video: `python -X utf8 -m clinck prezzi`).
 
 ## Prova in locale
 
-La pagina legge `offerta.json` con `fetch`, che non funziona aprendo il file con doppio clic. Da `landing/`:
+Si può aprire anche con doppio clic. Per provare i parametri `utm_*` ed `ep` conviene un server locale, da `landing/`:
 
 ```powershell
 python -m http.server 8791 --bind 127.0.0.1
@@ -33,8 +33,10 @@ Finché l'endpoint è il segnaposto, il form non invia nulla e scrive i dati nel
 ```json
 { "email": "nome@esempio.it", "bank": "Fineco" | null, "has_iphone": true, "consent": true,
   "utm_source": "instagram" | null, "utm_medium": "bio" | null, "utm_campaign": "waitlist" | null,
-  "episode": "E03" | null, "intent": "join" | "reserve" }
+  "episode": "E03" | null, "offer": "monthly_2m" | "yearly" }
 ```
+
+`offer` è l'offerta early bird scelta: `monthly_2m` = 2 mesi a 1,99 € poi 3,99 €; `yearly` = primo anno a 23,99 €.
 
 Risposta attesa: `{"ok": true}` con stato HTTP 200. Qualsiasi altra risposta mostra un errore all'utente.
 L'endpoint deve rispondere alle richieste `OPTIONS` (CORS) con `Access-Control-Allow-Origin: https://clinck.it`,
@@ -45,7 +47,7 @@ impostata con `verify_jwt = false` oppure la pagina deve mandare la chiave pubbl
 
 1. Cloudflare → **Workers & Pages** → **Create** → **Pages** → **Upload assets** (caricamento diretto, senza git).
 2. Nome progetto `clinck`; carica il **contenuto** della cartella `landing/` (non la cartella stessa). Ottieni `clinck.pages.dev`.
-3. Controlla `https://clinck.pages.dev`: prezzi visibili, form che risponde.
+3. Controlla `https://clinck.pages.dev`: prezzi giusti, form che risponde.
 4. Nel progetto → **Custom domains** → **Set up a custom domain** → `clinck.it`, poi di nuovo per `www.clinck.it`.
    - Se il DNS di `clinck.it` è già su Cloudflare, i record li crea Cloudflare.
    - Se il DNS è presso il registrar: o sposti i nameserver su Cloudflare (Add site → piano Free → cambia i nameserver dal registrar),

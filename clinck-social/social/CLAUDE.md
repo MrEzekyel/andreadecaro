@@ -13,7 +13,7 @@ altro `state.db`, altra attività pianificata (`ClinckDaemon`), altra porta di l
 - `dry_run: true` in `config.json`: nessuna chiamata a Telegram, Composio, Instagram, TikTok. Non metterlo a `false` senza Andrea.
 
 ## Pezzi
-- `config.json`: configurazione unica (piattaforme, flag, chat autorizzate, account, orari). I prezzi stanno in `../landing/offerta.json`.
+- `config.json`: configurazione unica (piattaforme, flag, chat autorizzate, account, orari). Contiene anche i prezzi (`pricing`); la landing è statica e li riporta a mano.
 - `REGOLE_CONTENUTO.md`: regole vincolanti per ogni contenuto (dati demo, niente banche, niente consigli finanziari, prezzi veri).
 - `clinck/` (Python, da `social/` con `python -X utf8 -m clinck …`): `status`, `due`, `stories-due`, `render <id>`, `prezzi`.
   - `daemon.py`: bot in chat privata + coda. Con `dry_run` gira con un finto Telegram (`console_api.py`) e scrive in `data/dryrun_outbox.jsonl`.

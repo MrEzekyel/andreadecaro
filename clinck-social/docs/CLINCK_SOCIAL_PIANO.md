@@ -46,7 +46,7 @@ Fivestack non è stato modificato. La copia vecchia in `.claude\projects\R6TeamB
 - **Prompt di `jobs.py`**: regole di contenuto finanziarie, italiano, file di Clinck.
 - **Rotazione delle storie e crediti musicali**: oggi nel codice (`STORY_ROTATION`, `MUSIC`), passano in configurazione.
 - **Didascalie delle schede**: oggi mostrano sempre YouTube e Reddit; mostreranno solo le piattaforme attive.
-- **Prezzi**: un file unico `landing/offerta.json` letto sia dalla landing sia dal codice social.
+- **Prezzi**: in `social/config.json` → `pricing`; la landing è statica e li riporta a mano (decisione del 21/12).
 - **Storie in pubblicazione automatica**: in Fivestack `stories_autopublish` è attivo (se nessuno decide, esce). Per Clinck è spento:
   con contenuti finanziari nulla esce senza un sì esplicito.
 - **`dry_run`**: in Fivestack è `false` (pubblica davvero). In Clinck parte `true` e in più blocca ogni chiamata di rete.
@@ -84,18 +84,19 @@ Fivestack non è stato modificato. La copia vecchia in `.claude\projects\R6TeamB
    non hanno sticker con link: il richiamo alla waiting list va scritto nell'immagine, o la storia va fatta a mano.
 4. **Contenuto finanziario**: un'affermazione sbagliata (collegamento alla banca, risparmio garantito) è più grave che in Fivestack.
    Per questo: niente pubblicazione automatica delle storie, regole di contenuto nella routine e nei prompt delle modifiche.
-5. **Prezzi incoerenti con i documenti dell'app**: `apple-pay-tracker/CLAUDE.md` dice 1,99 €/mese o 15 €/anno con 2 mesi gratis;
-   il prompt di questa campagna dice 4 €/mese e 48 €/anno. Uso quelli del prompt (più recenti) e lo segnalo in `DOMANDE.md`.
+5. **Prezzi incoerenti con i documenti dell'app**: risolto il 21/12 (3,99 €/mese o 35,99 €/anno; early bird 2 mesi a 1,99 € o il
+   primo anno a 23,99 €). Resta da aggiornare `apple-pay-tracker/CLAUDE.md`.
 6. **Automazione dichiarata nell'app**: oggi funziona con Apple Pay e i Comandi rapidi di iOS, e `MARKETING.md` dell'app usa
    «niente collegamento bancario» come messaggio. La campagna dice solo «tracciamento automatico delle spese», senza spiegare come.
 7. **Due demoni sullo stesso PC**: risolto con porta, nome dell'attività e cartella dati diversi.
 8. **`claude -p` nelle modifiche**: costa uso del piano e richiede il PC acceso, come in Fivestack.
-9. **Landing senza durata dello sconto**: finché `EARLY_BIRD_DURATION` è `TBD` la pagina non dice la durata. Va decisa prima di pubblicare.
+9. **Livello dei video**: Andrea vuole spot da pubblicità televisiva. Remotion copre interfaccia e prezzi, non le riprese: la
+   produzione va decisa nella sessione sui temi (vedi `DOMANDE.md`, punto 9).
 
 ## Ordine di lavoro
 
 0. Questo piano (fatto).
 1. Copia in `ClinckSocial`, separazione, configurazione unica, chat privata, prova offline.
 2. `docs/FUNNEL_TEMI_BOZZA.md` da approvare. **Stop**: la Fase 3 parte solo dopo l'approvazione.
-4. `landing/` con `index.html`, `privacy.html`, `offerta.json`, istruzioni di pubblicazione. Non pubblicata.
+4. `landing/` con `index.html`, `privacy.html`, istruzioni di pubblicazione. Non pubblicata.
 5. `docs/RICHIESTE_AD_ANDREA.md`, aggiornato a ogni fase.

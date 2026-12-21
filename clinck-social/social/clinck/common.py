@@ -1,7 +1,6 @@
 """Percorsi, configurazione, .env e stato SQLite del sistema social di Clinck (copia separata di quello di Five Stack).
 
-Tutta la configurazione sta in social/config.json; i prezzi in un file a parte (`pricing_file`, di default
-landing/offerta.json) perché li legge anche la landing pubblica. I segreti stanno solo in social/.env.
+Tutta la configurazione sta in social/config.json, prezzi compresi (`pricing`). I segreti stanno solo in social/.env.
 """
 from __future__ import annotations
 
@@ -64,24 +63,20 @@ def authorized_chats() -> list[str]:
 
 
 def pricing() -> dict:
-    """Prezzi dal file unico condiviso con la landing (config.json → pricing_file)."""
-    f = REPO / cfg().get("pricing_file", "landing/offerta.json")
-    return json.loads(f.read_text(encoding="utf-8"))
+    """Prezzi da config.json → pricing. La landing è statica e li riporta a mano: vanno tenuti uguali."""
+    return cfg()["pricing"]
 
 
 def price_table() -> dict:
-    """Prezzi calcolati da pricing(): stessi conti della landing (index.html → computePrices).
-    Mensile early bird = pieno × (1 − sconto mensile); annuale early bird = pieno mensile × 12 × (1 − sconto annuale)."""
+    """Gli unici prezzi citabili nei contenuti: pieni e le due offerte early bird (si sceglie una delle due)."""
     p = pricing()
-    m = float(p["FULL_PRICE_MONTHLY"])
-    months = int(p.get("FULL_PRICE_YEARLY_MONTHS", 12))
-    yearly = m * months
-    return {"currency": p.get("CURRENCY", "EUR"),
-            "full_monthly": round(m, 2), "full_yearly": round(yearly, 2),
-            "early_monthly": round(m * (1 - p["EARLY_BIRD_MONTHLY_DISCOUNT_PCT"] / 100), 2),
-            "early_yearly": round(yearly * (1 - p["EARLY_BIRD_YEARLY_DISCOUNT_PCT"] / 100), 2),
-            "monthly_discount_pct": p["EARLY_BIRD_MONTHLY_DISCOUNT_PCT"], "yearly_discount_pct": p["EARLY_BIRD_YEARLY_DISCOUNT_PCT"],
-            "duration": p.get("EARLY_BIRD_DURATION"), "seats": p.get("EARLY_BIRD_SEATS")}
+    eb = p["early_bird"]
+    return {"currency": p.get("currency", "EUR"),
+            "full_monthly": p["full_monthly"], "full_yearly": p["full_yearly"],
+            "early_monthly": eb["monthly"]["price"], "early_monthly_months": eb["monthly"]["months"],
+            "early_yearly": eb["yearly"]["price"],
+            "yearly_saving_pct": round((1 - p["full_yearly"] / (p["full_monthly"] * 12)) * 100),
+            "seats": p.get("seats")}
 
 
 def env(name: str) -> str | None:

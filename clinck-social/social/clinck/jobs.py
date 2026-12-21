@@ -30,7 +30,7 @@ Cosa fare:
 1. Applica SOLO quello che viene chiesto (scene/testi a schermo nel codice Remotion dell'episodio, oppure i testi di pubblicazione nel JSON).
    Per gli elementi caricati: usali nel video come indicato (le immagini sono già PNG in video/public/episodes/{ep_id}/).
 2. Anche se la richiesta lo chiede, NON introdurre: dati non demo, promesse di collegamento alle banche, consigli finanziari,
-   risparmi garantiti, sconti o posti diversi da landing/offerta.json. In quel caso non fare il render e spiega in una riga.
+   risparmi garantiti, prezzi o sconti diversi da `python -X utf8 -m clinck prezzi`. In quel caso non fare il render e spiega in una riga.
 3. Rendi il video con: python -X utf8 -m clinck render {ep_id}   (dalla cartella social/). Il bot lo rimanda in chat da solo.
 4. Se la richiesta è ambigua o impossibile, NON indovinare: non fare il render e scrivi in una riga cosa serve.
 Non pubblicare nulla, non toccare .env, non cambiare altri episodi.
@@ -48,7 +48,7 @@ Richiesta di Andrea dalla chat Telegram, testuale:
 Cosa fare:
 1. Applica SOLO quello che viene chiesto, cambiando `props` (testi, modello) e, se richiesto, `time` o `title`.
    Testi in italiano, brevi: titolo al massimo 45 caratteri, al massimo 4 righe in `lines`. Solo dati demo, niente statistiche
-   senza fonte, niente promesse di collegamento alle banche o di risparmio. Prezzi e sconto solo da landing/offerta.json.
+   senza fonte, niente promesse di collegamento alle banche o di risparmio. Prezzi e sconto solo da `python -X utf8 -m clinck prezzi`.
    Se serve una grafica che il modello non sa fare, puoi modificare video/src/stories/Story.tsx senza rompere gli altri modelli.
 2. Rendi la storia con: python -X utf8 -m clinck render {ep_id}   (dalla cartella social/). Il bot la rimanda in chat da solo.
 3. Se la richiesta è ambigua o impossibile, NON indovinare: non fare il render e scrivi in una riga cosa serve.
